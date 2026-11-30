@@ -1,0 +1,8 @@
+import {collection,doc,getDocs,query,where,limit,orderBy,documentId,startAfter,runTransaction,serverTimestamp} from 'firebase/firestore';
+import {db} from './firebase';
+const name='sgcTechnical1506Methods';
+export const normalize=v=>String(v||'').trim().normalize('NFC').toLowerCase().replace(/\s+/g,' ');
+export function optionsFor(entries,t,p,m){return entries.filter(x=>x.techniqueId===t&&x.parameterId===p&&normalize(x.matrix)===normalize(m));}
+export async function readMethods(){return (await getDocs(collection(db,name))).docs.map(d=>d.data());}
+export async function storeMethod(row,uid){const {techniqueId,parameterId}=row;const matrix=String(row.matrix||'').trim(),method=String(row.method||'').trim(),unit=String(row.unit||'').trim();if(!techniqueId||!parameterId||!matrix||!method)return false;const key=JSON.stringify([techniqueId,parameterId,normalize(matrix),normalize(method),normalize(unit)]);const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key));const id=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');return runTransaction(db,async tx=>{const ref=doc(db,name,id);if((await tx.get(ref)).exists())return false;tx.set(ref,{techniqueId,parameterId,matrix,method,unit,sourceId:row.id||'',createdBy:uid,createdAt:serverTimestamp()});return true;});}
+export async function syncMethods(uid){let cursor=null,count=0,added=0;while(true){const q=query(collection(db,'sgcTechnical1506Evaluations'),where('status','==','CONFIRMADA'),orderBy(documentId()),...(cursor?[startAfter(cursor)]:[]),limit(100));const page=await getDocs(q);for(const d of page.docs){count++;if(await storeMethod({...d.data(),id:d.id},uid))added++;}if(page.size<100)break;cursor=page.docs.at(-1);}return {count,added};}

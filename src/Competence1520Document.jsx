@@ -1,0 +1,9 @@
+import React,{useState} from 'react';
+import ControlledFormatPanel from './ControlledFormatPanel';
+import {archiveGeneratedDocument} from './centerDocument';
+import {libraryCodeId,previewPdf} from './library';
+import {doc,getDoc} from 'firebase/firestore';
+import {db} from './firebase';
+import {competencePdf} from './competence1520Pdf';
+const meta={code:'PSI-MC1520',version:'01',title:'Determinación de competencia',type:'FORMATO',responsible:'Coordinador de Calidad',requirementIds:['6.2','6.2.5','8.3']};
+export default function Competence1520Document({user,onLibrary}){const [busy,B]=useState(false),[msg,M]=useState('V01 · nueva edición para revisión y aprobación');async function run(archive){B(true);try{const [old,alias]=await Promise.all(['PSI-MC1520','MC1520'].map(c=>getDoc(doc(db,'sgcLibrary',libraryCodeId(c)))));if(alias.exists())throw Error('Existe MC1520 en Biblioteca; utilice el registro existente.');if(!archive){if(old.data()?.fileStored&&String(old.data().version)===meta.version){window.open(await previewPdf({id:old.id},old.data().version,old.data().activePdfId||null),'_blank');}else window.open(URL.createObjectURL(competencePdf({template:true})),'_blank');return;}if(old.exists()&&(old.data().fileStored||String(old.data().version)!==meta.version))throw Error('Documento existente: no se reemplaza ni duplica.');if(!confirm('¿Confirma que V01 es la edición institucional aplicable?'))return;await archiveGeneratedDocument(meta,new File([competencePdf({template:true})],'PSI-MC1520-01.pdf',{type:'application/pdf'}),user.uid);M('Plantilla registrada. Continúe revisión y aprobación en Biblioteca.');}catch(e){M(e.message)}finally{B(false)}}return <ControlledFormatPanel {...meta} description="Plantilla institucional única · Expedientes individuales por año" status={msg} busy={busy} onArchive={()=>run(true)} onPreview={()=>run(false)} onLibrary={onLibrary}/>}

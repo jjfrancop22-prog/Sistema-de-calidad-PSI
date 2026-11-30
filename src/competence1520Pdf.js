@@ -1,0 +1,27 @@
+import {PSI_LOGO_BASE64} from './psiLogo.js';
+export function competencePdf({record={},template=false}){
+ const pages=[];let lines=[],y=0;const clean=v=>String(v??'—').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7e]/g,'-').replace(/([\\()])/g,'\\$1');
+ const text=(x,y,v,size=9,b=false)=>lines.push(`BT /${b?'F2':'F1'} ${size} Tf ${x} ${y} Td (${clean(v)}) Tj ET`);
+ function page(title){if(lines.length)pages.push(lines);lines=[];lines.push('0.09 0.22 0.32 rg','q 75 0 0 48 28 530 cm /Logo Do Q');text(120,557,'DETERMINACION DE COMPETENCIA',15,true);text(120,540,'PSI-MC1520 | V01 | '+(record.year||'____'),10);text(28,512,(record.personName||'Personal: __________________')+' | '+title,12,true);lines.push('0.12 0.48 0.43 rg 28 502 786 2 re f 0.09 0.22 0.32 rg');y=490;}
+ const labels={profile:'Perfil del cargo',education:'Formación académica',experience:'Experiencia profesional',training:'Cursos y capacitación',skills:'Evaluación de habilidades',knowledge:'Evaluación de conocimientos',functions:'Funciones y responsabilidades',technical:'Evaluación técnica'};
+ function wrap(v,w){const limit=Math.floor((w-12)/5.2),out=[];for(const para of String(v??'—').split(/\r?\n/)){let line='';for(const word of para.split(/\s+/)){if(!word)continue;if(line&&line.length+word.length+1>limit){out.push(line);line='';}let rest=word;while(rest.length>limit){out.push(rest.slice(0,limit));rest=rest.slice(limit);}line+=(line?' ':'')+rest;}out.push(line);}return out;}
+ function row(values,widths,head=false){const wrapped=values.map((v,i)=>wrap(v,widths[i]));let count=Math.max(...wrapped.map(a=>a.length));let offset=0;while(offset<count){if(y<70)page('Continuación');let n=Math.min(count-offset,Math.floor((y-42-8)/11));if(n<1){page('Continuación');continue;}let h=Math.max(21,n*11+8);let x=28;for(let i=0;i<widths.length;i++){if(head)lines.push(`0.90 0.94 0.97 rg ${x} ${y-h} ${widths[i]} ${h} re f 0.09 0.22 0.32 rg`);lines.push(`0.75 0.82 0.87 RG 0.4 w ${x} ${y-h} ${widths[i]} ${h} re S`);wrapped[i].slice(offset,offset+n).forEach((v,j)=>text(x+6,y-13-j*11,v,9,head));x+=widths[i];}y-=h;offset+=n;}}
+ page(template?'Plantilla institucional':'Expediente individual');
+ const a=record.approval||{};
+ function section(t){if(y<100)page('Continuación');lines.push(`0.09 0.22 0.32 rg 28 ${y-19} 786 19 re f 1 1 1 rg`);text(34,y-13,t,9,true);lines.push('0.09 0.22 0.32 rg');y-=19;}
+ section('01 | IDENTIFICACIÓN Y ALCANCE');
+ row(['Cargo',record.position,'Estado',record.status||'BORRADOR'],[100,293,100,293]);
+ row(['Actividad',record.activity],[100,686]);
+ row(['Conclusión',record.decision||'Por determinar'],[100,686],true);
+ section('02 | EVIDENCIAS Y VALORACIÓN');
+ row(['Documento / evidencia','Valoración','Información / justificación'],[225,110,451],true);
+ const evidence=template?Object.keys(labels).map((key,i)=>({key,source:['MC1507','MC1502','MC1502','MC1502','MC1519','MC1515','MC1508','MC1506'][i]})):record.evidence||[];
+ for(const e of evidence)row([e.source+' · '+(labels[e.key]||e.key),e.assessment||'', [e.summary||(!template&&e.ids?.length?'Evidencia vinculada al expediente digital':''),e.note].filter(Boolean).join('\n')||'—'],[225,110,451]);
+ section('03 | REQUISITOS Y FUNDAMENTO');
+ for(const [label,value] of [['Requisitos del perfil',record.requirements],['Fundamento',record.reason],['Evidencias adicionales',record.extra],['Acciones / condiciones',record.conditions]])row([label,value||'—'],[135,651]);
+ section('04 | APROBACIÓN FEI-PSI');
+ row(['Estado',record.status||'','Gerente',a.signerName],[100,293,100,293]);
+ row(['Fecha',a.signedAt,'Registro FEI',a.recordId],[100,293,100,293]);
+ row(['SHA-256',a.sha256],[100,686]);
+ if(y<55)page('Notas');text(28,y-15,'No constituye autorizacion tecnica. FEI-PSI es una constancia interna.',9);pages.push(lines);const logo=atob(PSI_LOGO_BASE64);let pos=2,W=0,H=0;while(pos<logo.length){if(logo.charCodeAt(pos)!==255)break;const m=logo.charCodeAt(pos+1),n=logo.charCodeAt(pos+2)*256+logo.charCodeAt(pos+3);if([192,193,194].includes(m)){H=logo.charCodeAt(pos+5)*256+logo.charCodeAt(pos+6);W=logo.charCodeAt(pos+7)*256+logo.charCodeAt(pos+8);break;}pos+=2+n;}const hex=Array.from(logo,c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('')+'>';const objects=['','<< /Type /Catalog /Pages 2 0 R >>','','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>',`<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode] /Length ${hex.length} >>\nstream\n${hex}\nendstream`];const refs=[];pages.forEach((p,i)=>{const stream=p.join('\n')+`\nBT /F1 8 Tf 28 22 Td (PSI | Pagina ${i+1} de ${pages.length}) Tj ET\n`;const n=objects.length;objects.push(`<< /Length ${stream.length} >>\nstream\n${stream}endstream`,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << /Logo 5 0 R >> >> /Contents ${n} 0 R >>`);refs.push(`${n+1} 0 R`);});objects[2]=`<< /Type /Pages /Kids [${refs.join(' ')}] /Count ${refs.length} >>`;let out='%PDF-1.4\n',offsets=[0];for(let i=1;i<objects.length;i++){offsets.push(out.length);out+=`${i} 0 obj\n${objects[i]}\nendobj\n`;}const start=out.length;out+=`xref\n0 ${objects.length}\n0000000000 65535 f \n`+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objects.length} /Root 1 0 R >>\nstartxref\n${start}\n%%EOF`;return new Blob([out],{type:'application/pdf'});
+}

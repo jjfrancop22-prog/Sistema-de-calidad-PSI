@@ -6,6 +6,66 @@ service cloud.firestore {
   function active(){return signedIn() && exists(userPath()) && get(userPath()).data.active == true;}
   function manager(){return active() && get(userPath()).data.role in ['ADMIN','CALIDAD'];}
   function allowedRecord(){return request.resource.data.keys().hasOnly(['title','requirementId','createdAt','createdBy','status']) && request.resource.data.keys().hasAll(['title','requirementId','createdAt','createdBy','status']) && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 240 && request.resource.data.requirementId is string && request.resource.data.requirementId.size() <= 12 && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time && request.resource.data.status == 'DRAFT';}
+  match /sgcMonitoring1513/{id}{
+   allow read: if manager();
+   allow create: if manager() && request.resource.data.keys().hasOnly(['year','semester','rows','status','createdBy','createdAt','updatedBy','updatedAt']) && request.resource.data.year is int && request.resource.data.semester in [1,2] && request.resource.data.status=='BORRADOR' && request.resource.data.rows is list && request.resource.data.rows.size()>0 && request.resource.data.rows.size()<=500 && request.resource.data.createdBy==request.auth.uid && request.resource.data.createdAt==request.time;
+   allow update: if manager() && resource.data.status == 'BORRADOR' && request.resource.data.status == 'BORRADOR' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rows','updatedBy','updatedAt']) && request.resource.data.updatedBy == request.auth.uid && request.resource.data.updatedAt == request.time && request.resource.data.rows is list && request.resource.data.rows.size() >= resource.data.rows.size() && request.resource.data.rows.size() <= 500;
+   allow delete: if false;
+  }
+  match /sgcAuthorizationDraft1505/{id}{
+   allow read: if manager();
+   allow create,update: if manager() && request.resource.data.personId==id && request.resource.data.status=='BORRADOR' && request.resource.data.updatedBy==request.auth.uid && request.resource.data.updatedAt==request.time && request.resource.data.activities is list && request.resource.data.revision is int && (!exists(/databases/$(database)/documents/sgcAuthorizationDraft1505/$(id)) ? request.resource.data.revision==1 : request.resource.data.revision==resource.data.revision+1);
+   allow delete: if false;
+  }
+  match /sgcAuthorizationDraftEvidence1505/{id}{
+   allow read: if manager();
+   allow create: if manager() && request.resource.data.createdBy==request.auth.uid && request.resource.data.createdAt==request.time && request.resource.data.data is string && request.resource.data.data.size()<=400000 && request.resource.data.size is int && request.resource.data.size>0 && request.resource.data.size<=300000 && request.resource.data.ext in ['pdf','docx','xlsx'] && getAfter(/databases/$(database)/documents/sgcAuthorizationDraft1505/$(request.resource.data.personId)).data.updatedBy==request.auth.uid && getAfter(/databases/$(database)/documents/sgcAuthorizationDraft1505/$(request.resource.data.personId)).data.updatedAt==request.time;
+   allow update,delete: if false;
+  }
+  match /sgcAuthorizationCatalog1505/{id}{
+   allow read: if manager();
+   allow create: if manager() && request.resource.data.createdBy==request.auth.uid && request.resource.data.createdAt==request.time && request.resource.data.activity is string && request.resource.data.activity.size()>0;
+   allow update,delete: if false;
+  }
+  match /sgcAuthorizationEvidence1505/{id}{
+   allow read: if manager();
+   allow create: if manager() && request.resource.data.createdBy==request.auth.uid && request.resource.data.createdAt==request.time && request.resource.data.data is string && request.resource.data.data.size()<=400000 && request.resource.data.size is int && request.resource.data.size>0 && request.resource.data.size<=300000 && request.resource.data.ext in ['pdf','docx','xlsx'] && getAfter(/databases/$(database)/documents/sgcAuthorization1505/$(request.resource.data.authorizationId)).data.createdBy==request.auth.uid && getAfter(/databases/$(database)/documents/sgcAuthorization1505/$(request.resource.data.authorizationId)).data.createdAt==request.time;
+   allow update,delete: if false;
+  }
+  match /sgcAuthorization1505/{id}{
+   allow read: if manager();
+   allow create: if manager() && request.resource.data.status=='BORRADOR' && request.resource.data.createdBy==request.auth.uid && request.resource.data.createdAt==request.time && request.resource.data.activities is list && request.resource.data.activities.size()>0 && request.resource.data.competenceId is string && get(/databases/$(database)/documents/sgcCompetence1585/$(request.resource.data.competenceId)).data.personId==request.resource.data.personId && get(/databases/$(database)/documents/sgcCompetence1585/$(request.resource.data.competenceId)).data.status=='APROBADO' && get(/databases/$(database)/documents/sgcCompetence1585/$(request.resource.data.competenceId)).data.decision=='Competencia demostrada';
+   allow update,delete: if false;
+  }
+  match /sgcCompetence1585/{id}{
+   allow get,list: if manager();
+   allow create: if manager() && request.resource.data.status=='BORRADOR' && request.resource.data.createdBy==request.auth.uid && request.resource.data.createdAt==request.time && request.resource.data.personId is string && exists(/databases/$(database)/documents/sgcPersonnel/$(request.resource.data.personId)) && request.resource.data.year is int && request.resource.data.activity is string && request.resource.data.activity.size()>0 && request.resource.data.evidence is list && request.resource.data.evidence.size() in [5,8,9];
+   allow update,delete: if false;
+  }
+  // MC1515: banco privado, revisiones inmutables.
+  function valid1515Question(){
+   let d=request.resource.data;
+   return d.keys().hasOnly(['prompt','options','correct','block','roles','topic','source','difficulty','critical','status','revision','updatedBy','updatedAt'])
+    && d.prompt is string && d.prompt.size()>0 && d.prompt.size()<=1500
+    && d.options is list && d.options.size()==4 && d.options[0] is string && d.options[1] is string && d.options[2] is string && d.options[3] is string
+    && d.options[0].size()>0 && d.options[0].size()<=700 && d.options[1].size()>0 && d.options[1].size()<=700 && d.options[2].size()>0 && d.options[2].size()<=700 && d.options[3].size()>0 && d.options[3].size()<=700 && d.options.toSet().size()==4
+    && d.correct is int && d.correct>=0 && d.correct<4
+    && d.block in ['INSTITUCIONAL','CARGO','CASO'] && d.roles is list && d.roles.size()<=100
+    && d.topic is string && d.topic.size()>0 && d.topic.size()<=240 && d.source is string && d.source.size()<=240
+    && d.difficulty in ['BAJA','MEDIA','ALTA'] && d.critical is bool && d.status in ['BORRADOR','APROBADA','RETIRADA']
+    && d.revision is int && d.updatedBy==request.auth.uid && d.updatedAt==request.time;
+  }
+  match /sgcKnowledge1515Questions/{id}{
+   allow get,list: if manager();
+   allow create: if manager() && valid1515Question() && request.resource.data.revision==1;
+   allow update: if manager() && valid1515Question() && request.resource.data.revision==resource.data.revision+1;
+   allow delete: if false;
+   match /revisions/{rev}{
+    allow get,list: if manager();
+    allow create: if manager() && valid1515Question() && request.resource.data==getAfter(/databases/$(database)/documents/sgcKnowledge1515Questions/$(id)).data;
+    allow update,delete: if false;
+   }
+  }
   match /users/{uid}{allow get:if signedIn() && (request.auth.uid==uid || manager());allow list:if manager();allow create,update,delete:if false;}
   // V1.1.18: evaluaciones retiradas del ERP. Histórico protegido y sin nuevas escrituras.
   match /sgcRequirementEvaluations/{id}{
@@ -71,6 +131,36 @@ service cloud.firestore {
    allow get,list: if manager();
    allow create: if manager() && request.resource.data.techniqueId!='ALL' && request.resource.data.status=='APROBADO' && request.resource.data.approvedBy==request.auth.uid && request.resource.data.approvedAt==request.time && request.resource.data.formatCode=='PSI-MC1506-06' && request.resource.data.rows is list && request.resource.data.rows.size()>0 && request.resource.data.rows.size()<=200 && request.resource.data.scopeRevision==get(/databases/$(database)/documents/sgcTechnical1506Scopes/$(request.resource.data.personId)).data.revision && request.resource.data.catalogRevision==get(/databases/$(database)/documents/sgcTechnical1506Catalog/master).data.revision && id==request.resource.data.personId+'_'+request.resource.data.year+'_'+request.resource.data.techniqueId;
    allow update,delete: if false;
+  }
+  match /sgcTechnical1506Methods/{id}{
+   allow get,list: if manager();
+   allow create: if manager() && request.resource.data.keys().hasOnly(['techniqueId','parameterId','matrix','method','unit','sourceId','createdBy','createdAt']) && request.resource.data.createdBy==request.auth.uid && request.resource.data.createdAt==request.time && request.resource.data.techniqueId is string && request.resource.data.parameterId is string && request.resource.data.matrix is string && request.resource.data.method is string && request.resource.data.unit is string && request.resource.data.sourceId is string;
+   allow update,delete: if false;
+  }
+  match /sgcTechnical1506FieldPlans/{id}{
+   allow get,list: if manager();
+   allow create,update: if manager() && request.resource.data.keys().hasOnly(['personId','year','months','revision','updatedBy','updatedAt']) && request.resource.data.year is int && request.resource.data.months is map && request.resource.data.months.size()<=1000 && request.resource.data.revision==(resource == null ? 1 : resource.data.revision+1) && request.resource.data.updatedBy==request.auth.uid && request.resource.data.updatedAt==request.time;
+   allow delete: if false;
+  }
+  match /sgcTechnical1506FieldEvidence/{id}{
+   allow get: if manager();
+   allow create: if manager() && request.resource.data.keys().hasOnly(['name','data','createdBy','createdAt']) && request.resource.data.name is string && request.resource.data.data is string && request.resource.data.data.size()<=550000 && request.resource.data.createdBy==request.auth.uid && request.resource.data.createdAt==request.time && existsAfter(/databases/$(database)/documents/sgcTechnical1506FieldEvaluations/$(id));
+   allow update,delete,list: if false;
+  }
+  match /sgcTechnical1506FieldEvaluations/{id}{
+   allow get,list: if manager();
+   allow create: if manager() && request.resource.data.keys().hasOnly(['personId','year','date','ot','evaluator','motive','evidence','results','scopeRevision','createdBy','createdAt']) && request.resource.data.createdBy==request.auth.uid && request.resource.data.createdAt==request.time && request.resource.data.year is int && request.resource.data.date is string && request.resource.data.ot is string && (!request.resource.data.keys().hasAny(['motive']) || request.resource.data.motive in ['Periódica','Inicial','Reevaluación','Ampliación','Extraordinaria']) && request.resource.data.evaluator is string && request.resource.data.evidence is string && request.resource.data.results is list && request.resource.data.results.size()>0 && request.resource.data.results.size()<=100 && exists(/databases/$(database)/documents/sgcTechnical1506FieldScopes/$(request.resource.data.personId)) && request.resource.data.scopeRevision==get(/databases/$(database)/documents/sgcTechnical1506FieldScopes/$(request.resource.data.personId)).data.revision;
+   allow update,delete: if false;
+  }
+  match /sgcTechnical1506FieldScopes/{id}{
+   allow get,list: if manager();
+   allow create,update: if manager() && exists(/databases/$(database)/documents/sgcPersonnel/$(id)) && request.resource.data.keys().hasOnly(['personId','activityIds','revision','catalogRevision','updatedBy','updatedAt']) && request.resource.data.personId==id && request.resource.data.activityIds is list && request.resource.data.activityIds.size()<=1000 && request.resource.data.revision==(resource == null ? 1 : resource.data.revision+1) && request.resource.data.catalogRevision==(exists(/databases/$(database)/documents/sgcTechnical1506FieldCatalog/master) ? get(/databases/$(database)/documents/sgcTechnical1506FieldCatalog/master).data.revision : 0) && request.resource.data.updatedBy==request.auth.uid && request.resource.data.updatedAt==request.time;
+   allow delete: if false;
+  }
+  match /sgcTechnical1506FieldCatalog/{id}{
+   allow get,list: if manager();
+   allow create,update: if manager() && id=='master' && request.resource.data.keys().hasOnly(['techniques','revision','updatedBy','updatedAt']) && request.resource.data.techniques is list && request.resource.data.techniques.size()<=100 && request.resource.data.revision is int && request.resource.data.revision==(resource == null ? 1 : resource.data.revision + 1) && request.resource.data.updatedBy==request.auth.uid && request.resource.data.updatedAt==request.time;
+   allow delete: if false;
   }
   match /sgcTechnical1506Catalog/{id}{
    allow get,list: if manager();

@@ -75,5 +75,11 @@
       ]
     }
   ],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    {
+      "collectionGroup": "sgcAuthorizationEvidence1505",
+      "fieldPath": "data",
+      "indexes": []
+    }
+  ]
 }

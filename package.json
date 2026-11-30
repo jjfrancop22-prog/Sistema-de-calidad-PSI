@@ -1,13 +1,14 @@
 {
   "name": "psi-sgc-nextgen",
   "private": true,
-  "version": "1.2.53",
+  "version": "1.2.121",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "dev:netlify": "netlify dev",
     "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "postbuild": "node scripts/production-redirects.mjs"
   },
   "dependencies": {
     "firebase": "^11.10.0",
