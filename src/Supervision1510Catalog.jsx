@@ -1,0 +1,13 @@
+import React,{useState} from 'react';
+import {catalog,resolveChecklist} from './supervision1510Catalog.mjs';
+export default function Supervision1510Catalog(){
+ const [open,setOpen]=useState(true),[tech,setTech]=useState('UV-VISIBLE'),[param,setParam]=useState(''),[query,setQuery]=useState('');
+ const result=resolveChecklist(tech,param); const visible=result.activities.filter(x=>`${x.area} ${x.activity}`.toLowerCase().includes(query.toLowerCase()));
+ return <section className="tech1506" style={{marginTop:20,border:'1px solid #d5e3ef',borderRadius:12,padding:16}}>
+ <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap'}}><div><div className="techsubtitle">ISO/IEC 17025 · 6.2.5 d) · MC1510</div><h3>Supervisión técnica · Catálogo de actividades</h3><p className="hint">Base de referencia para revisión técnica · No constituye una supervisión ejecutada</p></div><button type="button" className="outline" onClick={()=>setOpen(!open)}>{open?'Ocultar catálogo':'Consultar catálogo'}</button></div>
+ {open&&<><div className="techstats"><div><small>Técnicas de laboratorio</small><strong>{Object.keys(catalog).length}</strong></div><div><small>Actividades del esquema</small><strong>{result.activities.length}</strong></div><div><small>Variantes documentadas</small><strong>{Object.values(catalog).reduce((n,x)=>n+Object.keys(x.variants).length,0)}</strong></div></div>
+ <div className="techgrid"><label>Técnica<select value={tech} onChange={e=>{setTech(e.target.value);setParam('');setQuery('')}}>{Object.keys(catalog).map(t=><option key={t}>{t}</option>)}</select></label><label>Parámetro / actividad<input value={param} onChange={e=>setParam(e.target.value)} placeholder="Ej. DQO, NTK"/></label><label>Buscar actividad<input value={query} onChange={e=>setQuery(e.target.value)}/></label></div>
+ <p className="technotice">{result.source?`Referencia original: ${result.source}. Confirmar aplicabilidad según método y matriz antes de utilizar.`:'Campo: pendiente de incorporar el formato original.'} {tech==='ELECTROMETRIA'?'La referencia disponible corresponde a DBO5; no aplicar automáticamente a pH o conductividad.':''}</p>
+ <div style={{overflowX:'auto'}}><table className="techtable"><thead><tr><th>#</th><th>Área</th><th>Actividad de supervisión</th></tr></thead><tbody>{visible.map((x,i)=><tr key={x.area+x.activity}><td>{i+1}</td><td>{x.area}</td><td>{x.activity}</td></tr>)}</tbody></table></div><p className="hint">Escala de referencia: OK · OM · NC · N/A. Catálogo propuesto para validación técnica; los criterios específicos se confirman contra el procedimiento vigente.</p></>}
+ </section>
+}

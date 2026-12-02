@@ -2,7 +2,7 @@ import React,{useState} from 'react';
 import Knowledge1515Close from './Knowledge1515Close';
 import {auth,db} from './firebase';
 import {doc,getDoc} from 'firebase/firestore';
-export async function examCall(data,manager=false){const headers={'Content-Type':'application/json'};if(manager)headers.Authorization='Bearer '+await auth.currentUser.getIdToken();const r=await fetch('/.netlify/functions/knowledge1515',{method:'POST',headers,body:JSON.stringify(data)});const v=await r.json();if(!r.ok)throw Error(v.error||'Error de servicio');return v;}
+export async function examCall(data,manager=false){const headers={'Content-Type':'application/json'};if(manager)headers.Authorization='Bearer '+await auth.currentUser.getIdToken();const r=await fetch('/.netlify/functions/knowledge1515',{method:'POST',headers,body:JSON.stringify(data)});const raw=await r.text();let v;try{v=JSON.parse(raw)}catch{throw Error(`Servicio MC1515 sin respuesta JSON válida (HTTP ${r.status}). Verifique Netlify dev o el despliegue de knowledge1515.`)}if(!r.ok)throw Error(v.error||'Error de servicio');return v;}
 export default function Knowledge1515Exams({people,signers=people}){
  const [year,Y]=useState(new Date().getFullYear()),[count,C]=useState(20),[minimum,N]=useState(80),[days,D]=useState(7),[rows,R]=useState(null),[selected,S]=useState([]),[links,L]=useState({}),[msg,M]=useState(''),[busy,B]=useState(false),[history,H]=useState(null),[search,F]=useState(''),[manage,G]=useState(null);
  const [profile,P]=useState(null),[detailTab,DT]=useState('summary');

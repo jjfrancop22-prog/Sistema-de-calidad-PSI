@@ -1,0 +1,10 @@
+import React,{useState} from 'react';
+import ControlledFormatPanel from './ControlledFormatPanel';
+import {trainingPdf} from './training1503Pdf.js';
+import {archiveGeneratedDocument} from './centerDocument';
+import {libraryCodeId,previewPdf} from './library';
+import {doc,getDoc} from 'firebase/firestore';
+import {db} from './firebase';
+const META={code:'PSI-MC1503',version:'06',title:'Programa de formación del personal',type:'FORMATO',responsible:'Coordinador de Calidad',requirementIds:['6.2','6.2.5','8.3']};
+const template=()=>trainingPdf({template:true});
+export default function Training1503Document({user,onLibrary}){const [busy,B]=useState(false),[msg,M]=useState('');async function find(){const a=await getDoc(doc(db,'sgcLibrary',libraryCodeId(META.code)));const b=await getDoc(doc(db,'sgcLibrary',libraryCodeId('MC1503')));if(b.exists())throw Error('Existe MC1503 en Biblioteca. Gestione la V06 en ese expediente para evitar duplicados.');return a;}async function archive(){B(true);try{const a=await find();if(a.exists()&&String(a.data().version)!=='06')throw Error('Existe otra edición. Gestione la V06 en el expediente documental existente.');if(a.data()?.fileStored){M('V06 ya archivada. Consulte Biblioteca.');return;}const r=await archiveGeneratedDocument(META,new File([template()],'PSI-MC1503-06_PLANTILLA.pdf',{type:'application/pdf'}),user.uid);M(r.archived?'Plantilla registrada. Continúe revisión y aprobación en Biblioteca.':'Edición existente. Consulte Biblioteca.');}catch(e){M(e.message)}finally{B(false)}}async function preview(){try{const a=await find();const url=a.data()?.fileStored&&String(a.data().version)==='06'?await previewPdf({id:a.id},'06',a.data().activePdfId||null):URL.createObjectURL(template());window.open(url,'_blank');}catch(e){M(e.message)}}return <><ControlledFormatPanel {...META} description="Plantilla anual · Formación interna y externa" status={msg||'Consulte el estado documental en Biblioteca'} busy={busy} onArchive={archive} onPreview={preview} onLibrary={onLibrary}/></>}

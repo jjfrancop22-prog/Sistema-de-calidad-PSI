@@ -1,0 +1,10 @@
+import React,{useState} from 'react';
+import ControlledFormatPanel from './ControlledFormatPanel';
+import {supervisionPdf} from './supervision1510Pdf';
+import {archiveGeneratedDocument} from './centerDocument';
+import {libraryCodeId,previewPdf} from './library';
+import {doc,getDoc} from 'firebase/firestore';
+import {db} from './firebase';
+const META={code:'PSI-MC1510',version:'03',title:'Supervisión técnica del personal',type:'FORMATO',responsible:'Coordinador de Calidad',requirementIds:['6.2','6.2.5','8.3']};
+const template=()=>supervisionPdf({template:true});
+export default function Supervision1510Document({user,onLibrary}){const [busy,B]=useState(false),[msg,M]=useState('');async function find(){const a=await getDoc(doc(db,'sgcLibrary',libraryCodeId(META.code)));const b=await getDoc(doc(db,'sgcLibrary',libraryCodeId('MC1510')));if(b.exists())throw Error('Existe MC1510 en Biblioteca. Gestione la V03 en ese expediente para evitar duplicados.');return a;}async function archive(){B(true);try{const a=await find();if(a.exists()&&String(a.data().version)!=='03')throw Error('Existe otra edición. Gestione la V03 en el expediente documental existente.');if(a.data()?.fileStored){M('V03 ya archivada. Consulte Biblioteca.');return;}const r=await archiveGeneratedDocument(META,new File([template()],'PSI-MC1510-03_PLANTILLA.pdf',{type:'application/pdf'}),user.uid);M(r.archived?'Plantilla registrada. Continúe revisión y aprobación en Biblioteca.':'Edición existente. Consulte Biblioteca.');}catch(e){M(e.message)}finally{B(false)}}async function preview(){try{const a=await find();const url=a.data()?.fileStored&&String(a.data().version)==='03'?await previewPdf({id:a.id},'03',a.data().activePdfId||null):URL.createObjectURL(template());window.open(url,'_blank');}catch(e){M(e.message)}}return <><ControlledFormatPanel {...META} description="Plantilla única · Actividades dinámicas por técnica y método" status={msg||'Consulte el estado documental en Biblioteca'} busy={busy} onArchive={archive} onPreview={preview} onLibrary={onLibrary}/></>}

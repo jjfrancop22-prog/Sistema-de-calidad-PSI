@@ -1,0 +1,6 @@
+export const qualityWeights=[40,30,15,15];
+export const qualityLabels=field=>field?['Cumplimiento de controles de campo','Conformidad de verificaciones y controles in situ','Identificación de desviaciones en campo','Comunicación y gestión de novedades de campo']:['Cumplimiento de la planificación de controles de calidad','Cumplimiento de criterios de aceptación','Identificación de tendencias y desviaciones','Gestión de incumplimientos y acciones'];
+export const diagnosticLabels=['Incumplimiento de planificación','Controles fuera de límites','Tendencias o comportamientos anormales','Desviaciones pendientes de resolución','Afectación potencial a la validez de resultados'];
+export const newQuality=()=>({scores:['','','',''],reference:'',notes:'',diagnostics:diagnosticLabels.map(()=>({answer:'',detail:''})),source:'MANUAL',schema:1});
+export function qualityScore(q){if(!q||q.scores?.length!==4||!q.scores.every(v=>v!==''&&[100,90,80,70,50,0].includes(Number(v)))||!q.reference?.trim()||q.diagnostics?.length!==5||!q.diagnostics.every(d=>['SI','NO'].includes(d.answer)&&(d.answer!=='SI'||d.detail?.trim()))||(q.scores.some(v=>Number(v)<=50)&&!q.notes?.trim()))return null;return q.scores.reduce((a,v,i)=>a+Number(v)*qualityWeights[i]/100,0);}
+export const criticalQuality=q=>q?.diagnostics?.slice(3).some(d=>d.answer==='SI')||false;

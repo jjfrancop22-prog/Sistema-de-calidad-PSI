@@ -1,0 +1,9 @@
+export const isoQuestions=[
+['¿Cómo corregir un dato técnico erróneo?',['Eliminar el original','Conservar el original y la trazabilidad de la modificación','Crear otro registro sin conservar el anterior','Informar verbalmente'],1,'7.5.2'],
+['¿Qué sustenta la autorización para ejecutar un método?',['Asistencia al curso','Horas de formación','Evidencia objetiva de competencia y requisitos cumplidos','Antigüedad'],2,'6.2'],
+['Un equipo incumple el criterio de aceptación durante un ensayo. ¿Qué procede?',['Controlar el trabajo no conforme y evaluar el impacto','Continuar sin evaluar el impacto','Esperar la calibración siguiente','Emitir resultados sin revisar'],0,'7.10'],
+['¿Cómo responder a una solicitud externa de resultados confidenciales?',['Entregar si conoce al solicitante','Entregar sin nombre del cliente','Compartir según criterio personal','Proteger la información y verificar autorización o fundamento aplicable'],3,'4.2'],
+['¿Qué verificar antes de usar un formato controlado?',['Espacio disponible','Versión vigente y aprobada','Uso el año anterior','Uso por otro analista'],1,'8.3']].map(([prompt,options,correct,reference])=>({prompt,options,correct,reference}));
+export const blankQuestion=()=>({prompt:'',options:['','','',''],correct:0,reference:''});
+export function validateQuestions(q){if(q.length<1||q.length>20||q.some(x=>!x.prompt.trim()||x.options.length!==4||x.options.some(o=>!o.trim())||new Set(x.options.map(o=>o.trim().toLowerCase())).size!==4||!Number.isInteger(x.correct)||x.correct<0||x.correct>3))throw Error('Complete preguntas, cuatro opciones distintas y respuesta correcta.');}
+export function grade(q,a,min){if(!q.length||a.length!==q.length||a.some(x=>!Number.isInteger(x)||x<0||x>3))throw Error('Responda todas las preguntas.');const correct=q.filter((x,i)=>x.correct===a[i]).length;return {correct,total:q.length,percent:Math.round(correct/q.length*10000)/100,passed:correct*100>=min*q.length};}

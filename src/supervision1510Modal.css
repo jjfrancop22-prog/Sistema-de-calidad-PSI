@@ -1,0 +1,9 @@
+.mc1510Modal{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(1120px,95vw);max-width:95vw;max-height:90vh;padding:0;border:1px solid #cbddeb;border-radius:16px;background:#fff;color:#18334d;box-shadow:0 24px 80px #102d4d44;overflow:hidden}
+.mc1510Modal[open]{display:flex;flex-direction:column}
+.mc1510Modal::backdrop{background:#102d4d80;backdrop-filter:blur(2px)}
+.mc1510Header,.mc1510Footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 22px;background:#edf5fa;flex-shrink:0}
+.mc1510Header{border-bottom:1px solid #d5e3ee}.mc1510Header small{font-size:11px;letter-spacing:1.5px;font-weight:700;color:#17669a}.mc1510Header h3{margin:5px 0 0;font-size:20px}.mc1510Body{padding:16px 22px;overflow:auto;min-height:0;overscroll-behavior:contain}.mc1510Body>p:first-child{margin-top:0}.mc1510Body .techtable{min-width:740px}.mc1510Body .techtable td{padding:8px}.mc1510Body textarea{width:100%;min-height:75px}.mc1510Footer{border-top:1px solid #d5e3ee}.mc1510Footer p{margin:3px 0}.mc1510Footer button{white-space:nowrap}.mc1510Modal button{cursor:pointer}.mc1510Modal button:disabled{cursor:default}
+@media(max-width:650px){.mc1510Header,.mc1510Footer{padding:12px;flex-wrap:wrap}.mc1510Body{padding:12px}.mc1510Body .techgrid{grid-template-columns:1fr}.mc1510Header h3{font-size:17px}}
+.mc1510Tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.mc1510Tabs button{font-size:13px}.mc1510Control{padding:14px;border:1px solid #d5e3ee;border-radius:10px;background:#f4f8fb;margin:10px 0}.mc1510Control h2{margin:0 0 8px}
+
+.mc1510Stage td{background:#eaf4f5;color:#17666a;font-weight:700;border-top:1px solid #c5dfe1}.mc1510Body .techtable td:nth-child(2){min-width:290px;line-height:1.45}.mc1510Body .techtable td:nth-child(4) input{min-width:150px}

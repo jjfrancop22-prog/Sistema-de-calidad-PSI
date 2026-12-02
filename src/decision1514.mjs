@@ -1,0 +1,4 @@
+import {integral} from './integral1514.mjs';
+export const decisions=['Competencia mantenida','Competencia mantenida con seguimiento','Requiere reevaluación','Requiere revisión de autorización'];
+export function proposal(r){return r.complete?`Evaluación anual: ${r.score.toFixed(2)} % (${r.level}). ${r.rows.map(x=>`${x.name}: ${x.na?'No aplica':x.score.toFixed(2)+' %'}`).join('; ')}. ${r.alerts.length?r.alerts.join(' '):'Sin alertas críticas identificadas por el motor.'} Recomendación: ${r.recommendation}.`:'';}
+export function validateDecision(e,year){const r=integral(e,year),d=e.decisionReview;if(!d)return false;return r.complete&&decisions.includes(d.choice)&&!!d.reason?.trim()&&d.basis===proposal(r)&&(!r.alerts.length||d.choice!=='Competencia mantenida')&&(d.choice==='Competencia mantenida'||(!!d.action?.trim()&&!!d.responsible?.trim()&&/^\d{4}-\d{2}-\d{2}$/.test(d.due||'')))&&(d.choice===r.recommendation||!!d.override?.trim());}
