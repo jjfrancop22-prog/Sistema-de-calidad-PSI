@@ -18,7 +18,7 @@ import Supervision1510Catalog from './Supervision1510Catalog.jsx';
 import {collection,getDocs,getDoc,doc,query,where} from 'firebase/firestore';
 import {db} from './firebase';
 export default function Followup625(props){
- const [tab,T]=useState('program'),[view,V]=useState('pending'),[year,Y]=useState(new Date().getFullYear()),[sem,S]=useState(1),[rows,R]=useState(null),[busy,B]=useState(false),[msg,M]=useState(''),[drafts,D]=useState({}),[selected,E]=useState(null);
+ const [tab,T]=useState(props.initialTab||'program'),[view,V]=useState('pending'),[year,Y]=useState(new Date().getFullYear()),[sem,S]=useState(1),[rows,R]=useState(null),[busy,B]=useState(false),[msg,M]=useState(''),[drafts,D]=useState({}),[selected,E]=useState(null);
  const [providerContext,PC]=useState({});const navigate=(id,context={})=>{PC(context);T(id)};
  const [management,G]=useState(null),[pool,P]=useState([]),[managementError,ME]=useState(''),[action,AC]=useState('SUSTITUIR');
  async function manage(r,a){G(r);AC(a);ME('');P([]);if(r.modification||drafts[r.recordKey])return;B(true);M('');try{const read=async c=>(await getDocs(query(collection(db,c),where('personId','==',r.personId)))).docs.map(d=>({id:d.id,...d.data()}));const one=async(c,id)=>(await getDoc(doc(db,c,id))).data()||{};const [l,f,s,fs,a,fc]=await Promise.all([read('sgcTechnical1506Evaluations'),read('sgcTechnical1506FieldEvaluations'),one('sgcTechnical1506Scopes',r.personId),one('sgcTechnical1506FieldScopes',r.personId),read('sgcAuthorization1505'),one('sgcTechnical1506FieldCatalog','master')]);P(candidates({id:r.personId,name:name(r.personId)},l,f,s,fs,a,Date.now(),fc.techniques||fieldSeed));}catch(e){ME(e.message)}finally{B(false)}}
