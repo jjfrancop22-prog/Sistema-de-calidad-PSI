@@ -1,0 +1,3 @@
+export const criteria=['Competencia y preparación del facilitador','Metodología y participación','Puntualidad y aprovechamiento del tiempo','Utilidad del contenido','Duración apropiada','Cumplimiento del contenido pactado'];
+export function assess(scores){if(!Array.isArray(scores)||scores.length!==6||scores.some(n=>!Number.isInteger(n)||n<1||n>4))throw Error('Complete las seis valoraciones de 1 a 4.');const total=scores.reduce((a,b)=>a+b,0);return {total,decision:total>=18?'Aceptado':total>=12?'Condicionado':'No aceptado'};}
+export const providerContent=r=>({year:r.year,trainingId:r.trainingId,code:r.code,title:r.title,provider:r.provider,executed:r.executed,scores:r.scores,total:r.total,decision:r.decision,observations:r.observations,complement:r.complement});
