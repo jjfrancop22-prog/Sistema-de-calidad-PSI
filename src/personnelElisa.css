@@ -18,3 +18,50 @@
 .psiPersonnelNext .psi62Content table th{background:#eaf1f8;color:#17324f}
 .psiPersonnelNext .psi62Content .selection155Stages{gap:6px}
 .psiPillarMetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0}.psiPillarMetrics button{background:#f3f7fb!important;color:#17324f!important;border:1px solid #d9e5f0!important;border-radius:10px;text-align:left;padding:10px 12px}.psiPillarMetrics button.selected{border-color:#173f68!important;box-shadow:inset 0 -3px #173f68}.psiPillarMetrics small,.psiPillarMetrics b{display:block}.psiPillarMetrics b{font-size:23px;margin-top:4px}.psiPillarDetail{padding:12px;background:#f3f7fb;border-radius:10px}.psiPillarRecord{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0;border-top:1px solid #d9e5f0}.psiPillarRecord span{flex:1}.psiPillarDetail button{margin:3px}
+/* 6.2.1: lighter institutional blue, compact evidence workspace. */
+.psiPersonnelNext{--elisa-accent:#245987;--elisa-hover:#19466f;--elisa-secondary:#e8f1f9}
+.psi621Compact .psi621Intro{padding:8px 12px!important;margin-bottom:8px}.psi621Compact .psi621Intro details{font-size:11px}.psi621Compact .psiPillarMetrics{margin:8px 0;gap:8px}.psi621Compact .psiPillarMetrics button{background:#fff!important;padding:9px 12px;min-height:60px}.psi621Compact .psiPillarMetrics button.selected{background:#edf5fc!important;border-color:#3472a6!important;box-shadow:inset 0 -2px #3472a6}.psi621Compact .psiPillarMetrics b{font-size:22px;color:#245987;margin-top:2px}.psi621Compact .psiPillarMetrics small{font-size:12px}.psi621Compact .psi621EvidenceBar{padding:7px 12px!important;margin:6px 0!important;gap:7px}.psi621Compact .psi621EvidenceBar small{font-size:11px}.psi621Compact .psi621EvidenceBar button{font-size:11px;padding:6px 10px}.psi621Compact .psi621EvidenceSummary{font-size:11px;margin:5px 0}.psi621Compact .psiPersonnelTools{margin:9px 0!important}.psi621Compact .psi621Table td{padding:6px 10px!important}.psi621Compact .psi621Table th{background:#edf4fa!important}.psi621Compact .psi621Table td button{font-size:11px}.psi621Compact .psi621Table td:last-child button:last-child{background:#245987!important}.psi621Compact .psi621Table td:last-child button:last-child:hover{background:#19466f!important}
+
+/* 6.2.2: shared compact ELISA workspace; preserve semantic status colors. */
+.psiPersonnelNext .elisa622Stages{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:0 0 12px}
+.psiPersonnelNext .elisa622Stages button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;text-align:left;min-height:49px;padding:8px 10px!important;border:1px solid var(--elisa-line)!important;border-radius:9px!important;background:#f2f6fa!important;color:var(--elisa-ink)!important;white-space:normal;line-height:1.2}
+.psiPersonnelNext .elisa622Stages button small{font-size:10px;font-weight:500;color:#526d88}.psiPersonnelNext .elisa622Stages button.active{background:var(--elisa-accent)!important;color:white!important}.psiPersonnelNext .elisa622Stages button.active small{color:#e1edf8}.psiPersonnelNext .elisa622Stages button:hover:not(.active){background:#e4eef8!important}
+.psiPersonnelNext .elisa622 :is(.needs154Bar,.selection155Head,.profile1507Heading,.ind1509Head,.matrix1517Head,.psi62CvLanding){border:1px solid var(--elisa-line)!important;background:var(--elisa-soft)!important;border-radius:10px!important;padding:10px 12px!important;gap:8px!important}
+.psiPersonnelNext .elisa622 :is(.needs154Bar,.selection155Head,.profile1507Heading,.ind1509Head,.matrix1517Head,.psi62CvLanding) :is(h3,h4,strong){color:var(--elisa-ink)!important;margin:0!important}
+.psiPersonnelNext .elisa622 :is(.needs154,.selection155,.profile1507,.ind1509,.matrix1517,.psi62CvModule) button:not(.outline):not([disabled]){background:var(--elisa-accent);border-radius:8px}
+.psiPersonnelNext .elisa622 button.outline{border-radius:8px;font-size:12px}.psiPersonnelNext .elisa622 :is(.needs154Table,.matrix1517Table,.profile1507List,.ind1509List,.cv1502List){border-radius:10px;border-color:var(--elisa-line);overflow:auto}.psiPersonnelNext .elisa622 th{background:#eaf1f8;color:var(--elisa-ink)}
+.psiPersonnelNext .elisa622 :is(.needs154Legacy,.matrix1517Note){padding:8px 10px!important;font-size:12px!important}
+@media(max-width:1100px){.psiPersonnelNext .elisa622Stages{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.psiPersonnelNext .elisa622Stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.elisaProfileMetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin:9px 0}.psiPersonnelNext .elisa622 .elisaProfileMetrics button{background:white!important;color:#245987!important;border:1px solid #d6e3ef;padding:9px 12px;text-align:left}.elisaProfileMetrics small,.elisaProfileMetrics b{display:block}.elisaProfileMetrics b{font-size:22px}.psiPersonnelNext .elisa622 .elisaProfileMetrics button.selected{background:#edf5fc!important;border-color:#3472a6}.profile1507Heading{margin:10px 0!important}.profile1507Row{padding:8px 12px!important}.profile1507Pager{padding:8px!important}.matrix1517{padding:8px 0!important}.matrix1517Stats>div{background:white!important;padding:9px 12px!important}.matrix1517Stats b{color:#245987!important;font-size:22px!important}.matrix1517Table td,.matrix1517Table th{padding:8px 10px!important}.matrix1517Note summary{cursor:pointer;font-weight:600}.profile1507Tools{margin:8px 0!important}.matrix1517Filters{margin:8px 0!important}
+
+/* V1.2.223: shared visual hierarchy for personnel and competence. */
+.psiPersonnelNext .elisa622Stages button,.psiPersonnelNext .elisa622Stages button.active{font-size:14px!important;font-weight:600!important;min-height:52px!important;line-height:1.25!important;box-shadow:none!important}
+.psiPersonnelNext .elisa622Stages button b,.psiPersonnelNext .elisa622Stages button.active b{font-size:14px!important;line-height:1.25!important;font-weight:700!important}
+.psiPersonnelNext .elisa622Stages button small{font-size:11px!important;line-height:1.2!important}
+.psiPersonnelNext :is(.elisa622,.psi621Compact) .controlledFormatPanel{margin:10px 0!important;padding:12px 16px!important;gap:12px!important;border-radius:12px!important}
+.psiPersonnelNext :is(.elisa622,.psi621Compact) .controlledFormatInfo h3{font-size:17px!important;line-height:1.3!important;margin:3px 0!important;color:#17324f!important}
+.psiPersonnelNext :is(.elisa622,.psi621Compact) .controlledFormatInfo p{font-size:12px!important;margin:3px 0!important}
+.psiPersonnelNext :is(.elisa622,.psi621Compact) .controlledFormatButtons button{font-size:12px!important;padding:9px 12px!important;white-space:nowrap}
+.psi621Compact .psiPillarMetrics{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:7px}.psi621Compact .psiPillarMetrics button{min-height:62px;box-shadow:none!important}.psi621Compact .psiPillarMetrics b{margin:0 0 3px;line-height:1.1}.psi621Compact .psiPillarMetrics small{color:#36566e;font-weight:600}.psi621Compact .psiPillarMetrics button.selected{background:#eaf6f1!important;border-color:#78b5a1!important}
+.psi621UnifiedBar{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;background:#f3f7fb;border:1px solid #d9e5f0;border-radius:10px;padding:6px 10px}.psi621Compact .psi621UnifiedBar .psi621EvidenceBar{flex:1 1 310px;margin:0!important;border:0!important;padding:4px!important;background:transparent!important}.psi621UnifiedBar>p{flex-basis:100%;margin:2px 0}.psi621Compact .psi621Intro{margin-top:8px}.psi621Compact .psiPersonnelPager{padding:9px 0}.psi621Compact .psi621Table td:last-child button:last-child{background:#e4eef8!important;color:#245987!important}.psi621Compact .psi621Table td:last-child button:last-child:hover{background:#d5e6f5!important}
+/* 6.2.3: shared ELISA navigation and compact evaluation workspace. */
+.psiPersonnelNext .elisa623Stages{grid-template-columns:repeat(4,minmax(0,1fr))}
+.psiPersonnelNext .elisa623 :is(.tech1506,.skills1519){min-width:0;color:var(--elisa-ink)}
+.psiPersonnelNext .elisa623 :is(.tech1506,.skills1519) :is(h3,h4,summary){color:var(--elisa-ink)}
+.psiPersonnelNext .elisa623 .tech1506>header,.psiPersonnelNext .elisa623 .matrix1517Head{background:var(--elisa-soft);border:1px solid var(--elisa-line);border-radius:10px;padding:10px 14px!important;margin:8px 0}
+.psiPersonnelNext .elisa623 :is(.techstats,.comp92metrics,.matrix1517Stats){gap:8px;margin:10px 0}
+.psiPersonnelNext .elisa623 :is(.techstats,.comp92metrics,.matrix1517Stats)>div{background:#fff;border:1px solid var(--elisa-line);border-radius:9px;padding:10px 12px;color:#245987}
+.psiPersonnelNext .elisa623 :is(.techstats,.comp92metrics,.matrix1517Stats)>div small{color:#526d88;font-size:12px}
+.psiPersonnelNext .elisa623 :is(.techstats,.comp92metrics,.matrix1517Stats)>div :is(b,strong){color:#245987;font-size:23px}
+.psiPersonnelNext .elisa623 .techtable{border:1px solid var(--elisa-line);border-radius:10px;overflow:auto}
+.psiPersonnelNext .elisa623 .techtable th{background:#eaf1f8;color:var(--elisa-ink);font-size:12px}
+.psiPersonnelNext .elisa623 .techtable td{padding:8px 10px;vertical-align:middle;font-size:13px}
+.psiPersonnelNext .elisa623 .techtable tbody tr:hover{background:#f5f9fc}
+.psiPersonnelNext .elisa623 :is(.tech1506,.skills1519) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border:1px solid #cbdde9;border-radius:8px;background:white;color:#17324f;font:inherit;padding:8px 10px;box-sizing:border-box;max-width:100%}
+.psiPersonnelNext .elisa623 .tech1506>nav{justify-content:flex-start;gap:6px;margin:10px 0!important}
+.psiPersonnelNext .elisa623 .tech1506>nav button{font-size:12px;border-radius:8px;padding:8px 12px;min-height:34px}
+.psiPersonnelNext .elisa623 .docDialog{color:#17324f;background:#fff}
+.psiPersonnelNext .elisa623 .docDialog :is(h2,h3,h4,label,summary){color:#17324f}
+.psiPersonnelNext .elisa623 .docDialog small{color:#526d88}
+@media(max-width:850px){.psiPersonnelNext .elisa623Stages{grid-template-columns:repeat(2,minmax(0,1fr))}}

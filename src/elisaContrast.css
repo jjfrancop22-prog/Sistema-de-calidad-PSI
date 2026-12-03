@@ -1,0 +1,13 @@
+/* ELISA shared interaction palette. Scope to navigation and choice controls,
+   leaving status badges, destructive actions and primary save buttons intact. */
+:root{--psi-choice-bg:#e8f2fa;--psi-choice-ink:#214b69;--psi-choice-line:#c5dbea;--psi-choice-hover:#d7e9f6;--psi-choice-active:#24577e;--psi-choice-done:#e2f3e9;--psi-choice-done-ink:#17613c}
+:is(.psiPersonnelNext,.docOverlay,.skills1519,.ecPortal,.tech1506,.feiTabs,.riskElisa,.psi5Tabs,.psi411GroupTabs) :is(.skSteps,.skSkillNav,.skRatings,.ecRatings,.cv217Tabs,.ind218Tabs,.smartProfileTabs,.gap166tabs,.gapnav,.monitorTabs,.mc1510Tabs,.mc2Tabs,.ccNav,.feiTabs,nav) > button:not(.selected):not(.active):not(.skDone):not(.skPartial):not([aria-pressed=true]):not([aria-current=step]),
+:is(.skDialog,.skills1519) :is(.skSteps,.skSkillNav,.skRatings) > button:not(.selected):not(.skDone):not(.skPartial){background:var(--psi-choice-bg)!important;color:var(--psi-choice-ink)!important;border:1px solid var(--psi-choice-line)!important;box-shadow:none!important}
+:is(.skDialog,.skills1519) :is(.skSteps,.skSkillNav,.skRatings) > button.selected{background:var(--psi-choice-active)!important;color:#fff!important;border:1px solid var(--psi-choice-active)!important;box-shadow:none!important}
+:is(.skDialog,.skills1519) .skSkillNav > button.skDone:not(.selected){background:var(--psi-choice-done)!important;color:var(--psi-choice-done-ink)!important;border:1px solid #a8d5bd!important}
+:is(.skDialog,.skills1519) .skSkillNav > button.skPartial:not(.selected){background:#fff1db!important;color:#80520e!important;border:1px solid #e9cb95!important}
+:is(.skDialog,.skills1519) :is(.skSteps,.skSkillNav,.skRatings) > button:not(.selected):not(:disabled):hover{filter:none;background:var(--psi-choice-hover)!important;color:var(--psi-choice-ink)!important}
+:is(.skDialog,.skills1519) .skRatings > button{min-width:36px;min-height:34px;font-weight:700}
+:is(.skDialog,.skills1519) .skRatings > button.selected{box-shadow:0 0 0 2px #b8d9ed!important}
+:is(.psiPersonnelNext,.docOverlay,.ecPortal) button:focus-visible{outline:2px solid #2875a5!important;outline-offset:3px}
+:is(.skDialog,.skills1519) :is(.skSteps,.skSkillNav,.skRatings) > button:disabled{cursor:not-allowed;opacity:.72}

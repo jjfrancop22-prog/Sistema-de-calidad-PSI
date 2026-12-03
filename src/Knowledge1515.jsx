@@ -2,6 +2,7 @@ import React,{useMemo,useState} from 'react';
 import {collection,getDocs} from 'firebase/firestore';
 import {db} from './firebase';
 import './technical1506.css';
+import './knowledge1515Elisa.css';
 import Knowledge1515Document from './Knowledge1515Document';
 import Knowledge1515Exams from './Knowledge1515Exams';
 import Knowledge1515Annual from './Knowledge1515Annual.jsx';
