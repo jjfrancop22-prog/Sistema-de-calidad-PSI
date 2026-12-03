@@ -6,6 +6,13 @@ service cloud.firestore {
   function active(){return signedIn() && exists(userPath()) && get(userPath()).data.active == true;}
   function manager(){return active() && get(userPath()).data.role in ['ADMIN','CALIDAD'];}
   function allowedRecord(){return request.resource.data.keys().hasOnly(['title','requirementId','createdAt','createdBy','status']) && request.resource.data.keys().hasAll(['title','requirementId','createdAt','createdBy','status']) && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 240 && request.resource.data.requirementId is string && request.resource.data.requirementId.size() <= 12 && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time && request.resource.data.status == 'DRAFT';}
+  match /sgcEfficacy1504/{id} {
+   function valid(){return request.resource.data.updatedBy == request.auth.uid && request.resource.data.updatedAt == request.time && request.resource.data.evaluatorId != request.resource.data.personId && request.resource.data.year is int && request.resource.data.rows.size() == 5 && request.resource.data.status == 'PROGRAMADO' && !request.resource.data.keys().hasAny(['signature','approval','portalSignature']) && id == request.resource.data.trainingId + '_' + request.resource.data.personId;}
+   allow read: if manager();
+   allow create: if manager() && valid() && request.resource.data.revision == 1;
+   allow update: if manager() && valid() && resource.data.status == 'PROGRAMADO' && request.resource.data.revision == resource.data.revision + 1 && request.resource.data.code == resource.data.code && request.resource.data.personId == resource.data.personId && request.resource.data.trainingId == resource.data.trainingId;
+   allow delete: if false;
+  }
   match /sgcLearning1516/{id} {
    allow read: if manager();
    allow create: if manager() && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time && request.resource.data.results.size() == 0 && request.resource.data.questions.size() >= 1 && request.resource.data.questions.size() <= 20 && get(/databases/$(database)/documents/sgcTraining1503/$(id)).data.status == 'PENDIENTE_EVALUACION';
