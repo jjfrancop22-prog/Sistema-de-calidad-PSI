@@ -19,7 +19,7 @@ export async function handler(event){
  if(action==='overview'){
   const snapshot=await db.collection('sgcSignatureRecords').where('documentCode','==',documentCode).limit(1000).get();
   const records=snapshot.docs.map(d=>({...d.data(),signedAt:d.data().signedAt?.toDate?.().toISOString()||null})).filter(r=>r.documentVersion===documentVersion&&r.accepted===true);
-  return res(200,{ok:true,records});
+  return res(200,{ok:true,records,partial:snapshot.size>=1000});
  }
 if(typeof personId!=='string'||!/^[\w-]{1,128}$/.test(personId))return res(400,{error:'Identificador inválido'});
  const scope=String(data.scope||''),consultant=scope==='PSI-MC0205',year=Number(data.year||new Date().getFullYear());if(!Number.isInteger(year)||year<2026||year>new Date().getFullYear())return res(400,{error:'Año inválido'});const person=await db.doc(`${consultant?'sgcConsultants':'sgcPersonnel'}/${personId}`).get();if(!person.exists||person.data().active!==true)return res(404,{error:'Trabajador no activo'});

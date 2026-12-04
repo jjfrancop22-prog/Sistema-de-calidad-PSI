@@ -1,0 +1,36 @@
+/* ELISA 255: shared visual tokens; no changes to record semantics. */
+.elisaUnified{--elisa-ink:#193b54;--elisa-muted:#526b80;--elisa-line:#d1e1eb;--elisa-soft:#eaf4fa;--elisa-green:#e4f4ed;--elisa-radius:10px;color:var(--elisa-ink)}
+.elisaUnified>aside{background:#f8fbfd;color:var(--elisa-ink);border-right:1px solid var(--elisa-line)}
+.elisaUnified>aside .brand{border-color:var(--elisa-line)}
+.elisaUnified>aside :is(.brand b,.brand small,.menuTitle,.sectionLabel,.num,.sidefoot){color:var(--elisa-ink)}
+.elisaUnified>aside button{color:var(--elisa-ink);border-radius:8px}
+.elisaUnified>aside button:is(.selected,:hover){background:#dcecf6;color:#174b70}
+.elisaUnified>main{padding:22px clamp(12px,2vw,30px) 10px}
+.elisaUnified>main>header{margin-bottom:16px}
+.elisaUnified :is(button,input,select,textarea,summary):focus-visible{outline:2px solid #2875a5;outline-offset:2px}
+.elisaUnified button:disabled{cursor:not-allowed}
+.elisaUnified :is(.card,.controlledFormatPanel){border-radius:var(--elisa-radius)}
+.elisaUnified .controlledFormatPanel{padding:10px 14px!important;margin:9px 0!important;gap:10px!important;background:#edf5fa!important;border:1px solid var(--elisa-line)!important}
+.elisaUnified .controlledFormatInfo h3{font-size:16px!important;margin:3px 0!important}
+.elisaUnified .controlledFormatInfo p,.elisaUnified .controlledFormatStatus{font-size:12px!important;line-height:1.4;color:var(--elisa-muted)!important}
+.elisaDocumentOptions{position:relative;font-size:12px;color:#214b69}
+.elisaDocumentOptions summary{cursor:pointer;list-style:none;background:#e0edf6;border:1px solid #c5dbea;border-radius:8px;padding:8px 12px;font-weight:650}
+.elisaDocumentOptions summary::-webkit-details-marker{display:none}
+.elisaDocumentMenu{display:grid;gap:6px;padding:8px;background:white;border:1px solid #c5dbea;border-radius:9px;margin-top:5px}
+.elisaDocumentMenu button{white-space:normal;text-align:left}
+.elisaUnified :is(.controlTabs,.elisaTabs,.psi5Tabs,.psi62Tabs,.monitorTabs,.mc1510Tabs,.feiTabs,.cv217Tabs,.ind218Tabs,.smartProfileTabs){gap:6px;flex-wrap:wrap}
+.elisaUnified :is(.controlTabs,.elisaTabs,.psi5Tabs,.psi62Tabs,.monitorTabs,.mc1510Tabs,.feiTabs,.cv217Tabs,.ind218Tabs,.smartProfileTabs)>button{border-radius:8px;min-height:34px;font-size:12px}
+.elisaUnified :is(.authFilters,.masterFilters,.psi411Filters,.matrix1517Filters,.needs154Filters,.selection155Filters){gap:8px;flex-wrap:wrap}
+.elisaUnified :is(.authFilters,.masterFilters,.psi411Filters,.matrix1517Filters,.needs154Filters,.selection155Filters) input{min-width:0;flex:2 1 220px}
+.elisaUnified :is(.authSmartStats,.monitor242Stats,.sup240Stats,.follow237Stats,.ccPersonStats,.feiStats,.credStats,.matrix1517Stats,.sgcStats){gap:8px}
+.elisaUnified :is(.authSmartStats,.monitor242Stats,.sup240Stats,.follow237Stats,.ccPersonStats,.feiStats,.credStats,.matrix1517Stats,.sgcStats)>*{border-radius:9px;box-shadow:none}
+.elisaUnified :is(.authSmartStats,.monitor242Stats,.sup240Stats,.follow237Stats)>button:is(.active,.selected,[aria-pressed=true]){outline:2px solid #41967f;outline-offset:-2px}
+.elisaUnified :is(.authSmartStats,.monitor242Stats,.sup240Stats,.follow237Stats)>button small{color:inherit!important}
+.elisaUnified table{border-collapse:collapse}
+.elisaUnified table th{text-align:left;vertical-align:middle}
+.elisaUnified table td{vertical-align:middle}
+.elisaUnified table tbody tr:nth-child(even){background-color:#f4f8fb}
+.elisaUnified table tbody tr:hover{background-color:#eaf4fa}
+.elisaUnified table button{border-radius:7px}
+.elisaUnified .empty{color:var(--elisa-muted);padding:16px;text-align:center}
+@media(max-width:760px){.elisaUnified>main{padding:12px}.elisaUnified .controlledFormatButtons{width:100%;flex-wrap:wrap}.elisaUnified .controlledFormatInfo{flex-basis:100%}.elisaUnified>main>header{flex-wrap:wrap}}

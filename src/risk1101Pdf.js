@@ -1,3 +1,4 @@
+import {documentTrace,tracePdf} from './documentTraceability.js';
 import {PSI_LOGO_BASE64} from './psiLogo.js';
 // MC1101: constancia tabular de identificación. MC1102 conserva la evaluación técnica.
 // Generador PDF sin dependencias, compatible con Firebase Spark y Netlify estático.
@@ -65,13 +66,16 @@ export function risk1101Pdf(r) {
   color('0.40 0.49 0.58');
   text(left + 2, 67, 'Registro de identificacion MC1101. La evaluacion y tratamiento corresponden a MC1102.', 8);
   text(left + 2, 51, `Generado: ${new Date().toLocaleString('es-EC')}  |  ID: ${clean(r.code || r.id || '').slice(0, 48)}`, 7.5);
+  const trace=documentTrace({code:'MC1101',edition:'05',kind:'REGISTRO'});
   const stream = cmd.join('\n') + '\n';
   const encoder = new TextEncoder(); const bytes = value => encoder.encode(value).length;
-  const objects = ['', '<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [5 0 R] /Count 1 >>',
+  const objects = ['', '<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>',
     `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>`,
     `<< /Length ${bytes(stream)} >>\nstream\n${stream}endstream`];
+  const traceStream=tracePdf(trace,35,690,90)+'\n';
+  objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R >> >> /Contents 8 0 R >>`,`<< /Length ${bytes(traceStream)} >>\nstream\n${traceStream}endstream`);
   let output = '%PDF-1.4\n'; const offsets = [0];
   for (let i = 1; i < objects.length; i++) { offsets[i] = bytes(output); output += `${i} 0 obj\n${objects[i]}\nendobj\n`; }
   const xref = bytes(output); output += `xref\n0 ${objects.length}\n0000000000 65535 f \n`;
@@ -93,7 +97,7 @@ export function risk1101MatrixPdf(records=[]) {
  function page(){if(cmds.length)pages.push(cmds.join('\n')+'\n');cmds=[];number++;cmds.push(`${colors.blue} rg`,box(margin,H-80,W-2*margin,54,true),'1 1 1 rg',box(margin+5,H-75,76,44,true),'q 70 0 0 43 32 521 cm /PSILogo Do Q',t(margin+90,H-49,'PSI | LABORATORIO DE ANALISIS AMBIENTAL',10,true),t(margin+90,H-67,'REGISTRO DE RIESGOS Y OPORTUNIDADES - MATRIZ',8.5,true),t(W-155,H-48,'PSI-MC1101-05',9,true),t(W-155,H-65,'VERSION 05',8),`${colors.pale} rg`,box(margin,H-111,W-2*margin,24,true),`${colors.ink} rg`);let x=margin;headers.forEach((h,i)=>{cmds.push(t(x+4,H-102,h,7,true));x+=widths[i]});y=H-111;}
  page();
  const data=records.length?records:[]; // Plantilla institucional sin filas ficticias ni signos de interrogación.
- for(const record of data){const vals=values(record);const lines=vals.map((v,i)=>wrap(v,Math.max(6,Math.floor((widths[i]-9)/4.2))));const height=Math.max(29,Math.max(...lines.map(a=>a.length))*10+12);if(y-height<46)page();let x=margin;cmds.push(`${colors.line} RG`,'0.5 w');vals.forEach((_,i)=>{cmds.push(box(x,y-height,widths[i],height));cmds.push(`${colors.ink} rg`);lines[i].forEach((line,j)=>cmds.push(t(x+4,y-12-j*10,line,7,i===0)));x+=widths[i]});y-=height;}
+ for(const record of data){const vals=values(record);const lines=vals.map((v,i)=>wrap(v,Math.max(6,Math.floor((widths[i]-9)/4.2))));const height=Math.max(29,Math.max(...lines.map(a=>a.length))*10+12);if(y-height<105)page();let x=margin;cmds.push(`${colors.line} RG`,'0.5 w');vals.forEach((_,i)=>{cmds.push(box(x,y-height,widths[i],height));cmds.push(`${colors.ink} rg`);lines[i].forEach((line,j)=>cmds.push(t(x+4,y-12-j*10,line,7,i===0)));x+=widths[i]});y-=height;}
  pages.push(cmds.join('\n')+'\n');
  // PDF binario con imagen JPEG institucional incrustada; funciona sin red ni servicios externos.
  const encoder=new TextEncoder();
@@ -106,7 +110,8 @@ export function risk1101MatrixPdf(records=[]) {
  const imgId=5;
  objects.push(concat([ascii(`<< /Type /XObject /Subtype /Image /Width 120 /Height 81 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logoBytes.length} >>\nstream\n`),logoBytes,ascii('\nendstream')]));
  const kids=[];
- for(const stream of pages){const pageId=objects.length,streamId=pageId+1;kids.push(`${pageId} 0 R`);
+ const trace=documentTrace({code:"MC1101",edition:"05",kind:records.length?"MATRIZ":"PLANTILLA"});
+ for(const raw of pages){const stream=raw+tracePdf(trace,26,12)+"\n";const pageId=objects.length,streamId=pageId+1;kids.push(`${pageId} 0 R`);
    objects.push(ascii(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << /PSILogo ${imgId} 0 R >> >> /Contents ${streamId} 0 R >>`));
    const data=ascii(stream);objects.push(concat([ascii(`<< /Length ${data.length} >>\nstream\n`),data,ascii('endstream')]));
  }

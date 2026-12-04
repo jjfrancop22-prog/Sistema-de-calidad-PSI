@@ -1,0 +1,5 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {learningContent,learningCanonical} from '../src/learning1516Signature.mjs';
+const hash=v=>createHash('sha256').update(learningCanonical(v)).digest('hex');
+const r={code:'EF-2026-001',trainingCode:'F-2026-001',title:'Prueba',minimum:80,questions:[{prompt:'Pregunta',options:['A','B','C','D'],correct:0}]};const v={name:'Persona',answers:[0],result:{percent:100,passed:true},date:'2026-12-03',operator:'PORTAL'};const h=(r,v)=>hash(learningContent('id','p',r,v));
+test('Huella estable ante orden de propiedades',()=>assert.equal(h(r,v),h({...r,questions:[{correct:0,options:['A','B','C','D'],prompt:'Pregunta'}]},v)));
+test('Detecta modificación de respuestas, nota, pregunta y criterio',()=>{for(const [a,b] of [[r,{...v,answers:[1]}],[r,{...v,result:{percent:0,passed:false}}],[{...r,minimum:90},v],[{...r,questions:[{...r.questions[0],prompt:'Otra'}]},v]])assert.notEqual(h(a,b),h(r,v));});

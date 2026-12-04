@@ -1,0 +1,5 @@
+import {collection,query,limit,getDocsFromServer} from 'firebase/firestore';
+import {db} from './firebase';
+import {readScopedCache} from './trainingRead251';
+export function readStructurePeople(fresh=false){return readScopedCache(['organization55','people'],async()=>{const snap=await getDocsFromServer(collection(db,'sgcPersonnel'));return {people:snap.docs.map(d=>({...d.data(),id:d.id})),at:Date.now()}},{fresh});}
+export function readStructureCommunication(fresh=false){return readScopedCache(['communication57','integrated'],async()=>{const [diff,changes,acts]=await Promise.all([getDocsFromServer(query(collection(db,'sgcDiffusionAssessments'),limit(250))),getDocsFromServer(query(collection(db,'sgcChangeScreenings57b'),limit(250))),getDocsFromServer(query(collection(db,'sgcDiffusionsPG0204'),limit(100)))]);return {diff:Object.fromEntries(diff.docs.map(d=>[d.id,d.data()])),changes:Object.fromEntries(changes.docs.map(d=>[d.id,d.data()])),acts:acts.docs.map(d=>d.data()),partial:{diff:diff.size>=250,changes:changes.size>=250,acts:acts.size>=100},at:Date.now()};},{fresh});}

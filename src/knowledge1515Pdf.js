@@ -1,3 +1,4 @@
+import qrcode from 'qrcode-generator';
 import {PSI_LOGO_BASE64} from './psiLogo.js';
 export function knowledgePdf({record={},template=false}){
  const pages=[];let lines=[],y=0;const clean=v=>String(v??'—').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7e]/g,'-').replace(/([\\()])/g,'\\$1');
@@ -24,5 +25,20 @@ export function knowledgePdf({record={},template=false}){
  row(['Observaciones',a.observations],[100,686]);
  row(['Fecha FEI-PSI',date(a.signedAt),'Registro FEI-PSI',a.recordId],[100,293,140,253]);
  row(['Huella SHA-256',a.sha256],[100,686]);
+ if(!template&&a.recordId){
+  if(y<138)page('Verificacion FEI-PSI');
+  const url=new URL('/',location.origin);url.hash=new URLSearchParams({fei:'knowledge1515',registro:String(a.recordId)}).toString();
+  const qr=qrcode(0,'M');qr.addData(url.href);qr.make();
+  const n=qr.getModuleCount(),size=88,step=size/(n+8),top=y-5,left=710;
+  lines.push(`0.94 0.97 0.98 rg 28 ${top-96} 786 96 re f 0.09 0.22 0.32 rg`);
+  text(40,top-18,'FEI-PSI | CODIGO QR DE VERIFICACION',11,true);
+  text(40,top-34,'Registro: '+a.recordId,9);
+  text(40,top-49,a.sha256?'Huella SHA-256 registrada. Consulte su integridad en FEI-PSI.':'Huella no disponible. Consulte el antecedente en FEI-PSI.',9);
+  text(40,top-64,'Escanee el QR e inicie sesion autorizada. No certifica los bytes del PDF.',9);
+  text(40,top-79,'Generado con SGC NEXTGEN V1.2.237',8);
+  lines.push(`1 1 1 rg ${left} ${top-92} ${size} ${size} re f 0 0 0 rg`);
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))lines.push(`${(left+(c+4)*step).toFixed(4)} ${(top-4-(r+5)*step).toFixed(4)} ${step.toFixed(4)} ${step.toFixed(4)} re f`);
+  lines.push('0.09 0.22 0.32 rg');y=top-101;
+ }else if(!template){row(['Verificacion FEI-PSI','Sin identificador de firma registrado; QR no disponible.'],[180,606]);}
  if(y<55)page('Notas');text(28,y-15,'No constituye autorizacion tecnica. FEI-PSI es una constancia interna.',9);pages.push(lines);const logo=atob(PSI_LOGO_BASE64);let pos=2,W=0,H=0;while(pos<logo.length){if(logo.charCodeAt(pos)!==255)break;const m=logo.charCodeAt(pos+1),n=logo.charCodeAt(pos+2)*256+logo.charCodeAt(pos+3);if([192,193,194].includes(m)){H=logo.charCodeAt(pos+5)*256+logo.charCodeAt(pos+6);W=logo.charCodeAt(pos+7)*256+logo.charCodeAt(pos+8);break;}pos+=2+n;}const hex=Array.from(logo,c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('')+'>';const objects=['','<< /Type /Catalog /Pages 2 0 R >>','','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>',`<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode] /Length ${hex.length} >>\nstream\n${hex}\nendstream`];const refs=[];pages.forEach((p,i)=>{const stream=p.join('\n')+`\nBT /F1 8 Tf 28 22 Td (PSI | Pagina ${i+1} de ${pages.length}) Tj ET\n`;const n=objects.length;objects.push(`<< /Length ${stream.length} >>\nstream\n${stream}endstream`,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << /Logo 5 0 R >> >> /Contents ${n} 0 R >>`);refs.push(`${n+1} 0 R`);});objects[2]=`<< /Type /Pages /Kids [${refs.join(' ')}] /Count ${refs.length} >>`;let out='%PDF-1.4\n',offsets=[0];for(let i=1;i<objects.length;i++){offsets.push(out.length);out+=`${i} 0 obj\n${objects[i]}\nendobj\n`;}const start=out.length;out+=`xref\n0 ${objects.length}\n0000000000 65535 f \n`+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objects.length} /Root 1 0 R >>\nstartxref\n${start}\n%%EOF`;return new Blob([out],{type:'application/pdf'});
 }

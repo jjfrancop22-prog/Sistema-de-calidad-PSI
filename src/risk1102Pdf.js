@@ -1,3 +1,4 @@
+import {documentTrace,tracePdf} from './documentTraceability.js';
 import {PSI_LOGO_BASE64} from './psiLogo.js';
 // Plantilla MC1102 V04: mismas 24 columnas y agrupaciones del Excel.
 // Documento maestro vacío; los expedientes individuales permanecen independientes.
@@ -25,13 +26,14 @@ export function risk1102MatrixPdf(records=[]){
  function vals(r){const f=(r.followups||[]).at(-1)||{},e=r.effectiveness||{};return [r.identifiedYear||r.year||'',r.kind||'',r.source||'',r.description||'',r.process||'',r.cause||'',r.consequence||r.benefit||'',r.classification||'',r.probability||'',r.impact||'',r.score??'',r.level||'',r.treatment||'',r.action||'',r.deadline||'',r.owner||'',r.actionStatus||'',r.lastReviewAt||'',r.frequencyMonths===12?'ANUAL':r.frequencyMonths===6?'SEMESTRAL':r.frequencyMonths===3?'TRIMESTRAL':'',e.evidence||r.evidenceExpected||'',e.result||'',r.nextReviewAt||'',[f.result,f.evidence,r.closure?.note].filter(Boolean).join(' / '),r.status||''];}
  start();
  if(!records.length){for(let k=0;k<4;k++){let x=margin;for(const w of widths){commands.push(`${col.line} RG`,rect(x,y-105,w,105));x+=w;}y-=105;}}
- for(const r of records){const lines=vals(r).map((v,i)=>wrap(v,Math.max(8,Math.floor((widths[i]-14)/7.1))));const height=Math.max(100,Math.max(...lines.map(z=>z.length))*15+20);if(y-height<45)start();let x=margin;lines.forEach((ls,i)=>{commands.push(`${col.line} RG`,rect(x,y-height,widths[i],height),`${col.ink} rg`);ls.forEach((line,j)=>commands.push(t(x+6,y-17-j*15,line,11)));x+=widths[i];});y-=height;}
+ for(const r of records){const lines=vals(r).map((v,i)=>wrap(v,Math.max(8,Math.floor((widths[i]-14)/7.1))));const height=Math.max(100,Math.max(...lines.map(z=>z.length))*15+20);if(y-height<115)start();let x=margin;lines.forEach((ls,i)=>{commands.push(`${col.line} RG`,rect(x,y-height,widths[i],height),`${col.ink} rg`);ls.forEach((line,j)=>commands.push(t(x+6,y-17-j*15,line,11)));x+=widths[i];});y-=height;}
  pages.push(commands.join('\n')+'\n');
  const encoder=new TextEncoder(),ascii=s=>encoder.encode(s),logo=Uint8Array.from(atob(PSI_LOGO_BASE64),c=>c.charCodeAt(0));
  const concat=arr=>{const result=new Uint8Array(arr.reduce((n,b)=>n+b.length,0));let offset=0;for(const a of arr){result.set(a,offset);offset+=a.length;}return result;};
  const objects=[null,ascii('<< /Type /Catalog /Pages 2 0 R >>'),null,ascii('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'),ascii('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>')];
  objects.push(concat([ascii(`<< /Type /XObject /Subtype /Image /Width 120 /Height 81 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logo.length} >>\nstream\n`),logo,ascii('\nendstream')]));
- const kids=[];for(const stream of pages){const id=objects.length;kids.push(`${id} 0 R`);objects.push(ascii(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << /PSILogo 5 0 R >> >> /Contents ${id+1} 0 R >>`));const bytes=ascii(stream);objects.push(concat([ascii(`<< /Length ${bytes.length} >>\nstream\n`),bytes,ascii('\nendstream')]));}
+ const trace=documentTrace({code:"MC1102",edition:"04",kind:records.length?"MATRIZ":"PLANTILLA"});
+ const kids=[];for(const raw of pages){const stream=raw+tracePdf(trace,32,15,90)+"\n";const id=objects.length;kids.push(`${id} 0 R`);objects.push(ascii(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << /PSILogo 5 0 R >> >> /Contents ${id+1} 0 R >>`));const bytes=ascii(stream);objects.push(concat([ascii(`<< /Length ${bytes.length} >>\nstream\n`),bytes,ascii('\nendstream')]));}
  objects[2]=ascii(`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${pages.length} >>`);
  const chunks=[ascii('%PDF-1.4\n')],offsets=[0];let length=chunks[0].length;for(let i=1;i<objects.length;i++){offsets[i]=length;const b=concat([ascii(`${i} 0 obj\n`),objects[i],ascii('\nendobj\n')]);chunks.push(b);length+=b.length;}
  const xref=length;let trailer=`xref\n0 ${objects.length}\n0000000000 65535 f \n`;for(let i=1;i<objects.length;i++)trailer+=`${String(offsets[i]).padStart(10,'0')} 00000 n \n`;trailer+=`trailer\n<< /Size ${objects.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;chunks.push(ascii(trailer));return new Blob([concat(chunks)],{type:'application/pdf'});

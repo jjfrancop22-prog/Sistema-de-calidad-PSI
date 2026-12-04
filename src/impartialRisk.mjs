@@ -1,0 +1,5 @@
+const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+export const relevant=d=>d.kind==='RIESGO'&&[d.process,d.source,d.description,d.area,d.category,d.reference].some(v=>/imparcial|conflicto de interes|presion comercial|presion financiera|independencia|influencia externa/.test(norm(v)));
+export function mergeRisks(assessments,ids){const map=new Map(ids.map(i=>[i.id,i]));const matched=assessments.map(a=>({...map.get(a.sourceId||a.id),...a})).filter(relevant);const seen=new Set(matched.map(a=>a.sourceId||a.id));return [...matched,...ids.filter(i=>relevant(i)&&!seen.has(i.id)).map(i=>({...i,unassessed:true}))];}
+export const controlState=r=>r.impartialityControl?.actionSnapshot===r.action&&r.action?.trim()?r.impartialityControl?.result||'PENDIENTE':'PENDIENTE';
+export const needsAttention=r=>r.unassessed||!r.action?.trim()||r.proportionality?.result==='FORTALECER'||['NO_EFICAZ','PARCIAL'].includes(r.effectiveness?.result)||controlState(r)==='FORTALECER';

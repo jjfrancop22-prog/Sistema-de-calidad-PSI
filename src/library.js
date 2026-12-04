@@ -1,3 +1,4 @@
+import {observe} from './store';
 import {collection,doc,query,where,limit,onSnapshot,runTransaction,serverTimestamp,getDocs,getDoc,setDoc,updateDoc,writeBatch} from 'firebase/firestore';
 import {db} from './firebase';
 import {requirements} from './data';
@@ -28,8 +29,8 @@ const keywords={
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 export function suggestRequirements(text){const t=norm(text).slice(0,30000);return requirements.filter(r=>(keywords[r.id]||[]).some(k=>t.includes(norm(k)))).map(r=>r.id);}
 export function libraryCodeId(code){return norm(code).trim().replace(/[^a-z0-9_-]/g,'_').slice(0,90);}
-export function watchLibrary(callback,error){return onSnapshot(query(collection(db,'sgcLibrary'),limit(50)),s=>callback(s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.code).localeCompare(String(b.code)))),error);}
-export function watchLibraryRequirement(id,callback,error){return onSnapshot(query(collection(db,'sgcLibrary'),where('requirementIds','array-contains',id),limit(30)),s=>callback(s.docs.map(d=>({id:d.id,...d.data()}))),error);}
+export function watchLibrary(callback,error){return observe('library:all',query(collection(db,'sgcLibrary'),limit(50)),s=>s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.code).localeCompare(String(b.code))),callback,error);}
+export function watchLibraryRequirement(id,callback,error){return observe('library:req:'+id,query(collection(db,'sgcLibrary'),where('requirementIds','array-contains',id),limit(30)),s=>s.docs.map(d=>({id:d.id,...d.data()})),callback,error);}
 export async function createLibraryEntry(data,uid){const id=libraryCodeId(data.code);if(!id)throw Error('Código inválido');const ref=doc(db,'sgcLibrary',id);await runTransaction(db,async tx=>{const old=await tx.get(ref);if(old.exists())throw Error('Este código ya está registrado en la biblioteca. Utilice el documento existente.');tx.set(ref,{...data,requirementIds:data.requirementIds||[],status:'REGISTERED',createdBy:uid,createdAt:serverTimestamp(),updatedBy:uid,updatedAt:serverTimestamp()});});}
 // Metadata-only classification: preserves PDF versions, approvals and original identity.
 export async function updateLibraryClassification(item,metadata,uid){

@@ -9,7 +9,7 @@ export function onDiagnostics(fn){subscribers.add(fn);fn(diagnostics());return()
 function notify(){for(const fn of subscribers)fn(diagnostics());}
 function count(k,n=1){state[k]+=n;notify();}
 function fail(e){count('errors');throw e;}
-function observe(key,target,convert,callback,onError){
+export function observe(key,target,convert,callback,onError){
  let entry=shared.get(key);
  if(!entry){
   entry={listeners:new Set(),value:undefined,stop:null,closed:false};shared.set(key,entry);

@@ -1,9 +1,9 @@
 export function evaluateCompetence(groups, checks, activity){
  const applicable=groups.filter(g=>checks[g.key]?.assessment!=='No aplica');
- const verified=applicable.filter(g=>!g.error&&g.rows.length&&checks[g.key]?.assessment==='Suficiente');
+ const verified=applicable.filter(g=>!g.error&&g.rows.length&&checks[g.key]?.assessment==='Suficiente'&&(g.key!=='deviations'||!!checks[g.key]?.note?.trim()));
  const unresolved=applicable.filter(g=>!verified.includes(g));
  const excluded=groups.filter(g=>checks[g.key]?.assessment==='No aplica');
- const invalid=excluded.filter(g=>!checks[g.key]?.note?.trim()||['profile','functions'].includes(g.key));
+ const invalid=excluded.filter(g=>!checks[g.key]?.note?.trim()||['profile','functions','deviations'].includes(g.key));
  const insufficient=unresolved.some(g=>checks[g.key]?.assessment==='Insuficiente');
  const complete=applicable.length>0&&!unresolved.length&&!invalid.length;
  const describe=g=>`${g.source} (${g.label})${['skills','knowledge'].includes(g.key)&&g.rows.length===1?`: ${g.rows[0].result?.grade??(typeof g.rows[0].result==='number'?g.rows[0].result:'—')}/5`:''}`;

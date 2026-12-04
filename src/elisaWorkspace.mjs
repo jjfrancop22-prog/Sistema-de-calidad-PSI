@@ -1,0 +1,7 @@
+export const personnelGroups=[
+ {id:'foundation',label:'Personal y requisitos',items:[['6.2.1','','Maestro de personal','MC1501'],['6.2.2','MC1507','Perfil de cargo','MC1507'],['6.2.2','MC1517','Matriz de requisitos','MC1517'],['6.2.2','15.4','Necesidades','15.4'],['6.2.2','15.5','Selección','MC1511'],['6.2.2','MC1502','Hoja de vida','MC1502'],['6.2.2','MC1509','Inducción','MC1509'],['6.2.4','','Funciones','MC1508']]},
+ {id:'evaluation',label:'Evaluación y competencia',items:[['6.2.3','skills','Habilidades','MC1519'],['6.2.3','technical','Evaluación técnica','MC1506'],['6.2.3','knowledge','Conocimientos','MC1515'],['6.2.3','determination','Determinación','MC1520'],['6.2.6','','Autorizaciones específicas','MC1505']]},
+ {id:'followup',label:'Formación y seguimiento',items:[['6.2.5','gaps','Brechas','MC1518'],['6.2.5','training','Formación','MC1503'],['6.2.5','learning','Aprendizaje','MC1516'],['6.2.5','efficacy','Eficacia','MC1504'],['6.2.5','provider','Proveedores','MC1512'],['6.2.5','supervision','Supervisión','MC1510'],['6.2.5','program','Seguimiento semestral','MC1513'],['6.2.5','annual','Evaluación anual','MC1514']]}
+];
+const normalize=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+export function filterWorkspace(groups,search){const words=normalize(search).split(/\s+/).filter(Boolean);return groups.map(g=>({...g,items:g.items.filter(r=>words.every(w=>normalize([g.label,...r].join(' ')).includes(w)))})).filter(g=>g.items.length)}
