@@ -1,3 +1,4 @@
+import {currentPersonnelLink} from './personnelSync.mjs';
 import React,{useEffect,useState} from 'react';
 import {collection,query,where,limit,onSnapshot,doc,setDoc,updateDoc,serverTimestamp} from 'firebase/firestore';
 import {db} from './firebase';
@@ -23,7 +24,7 @@ export function PersonnelLinker({targetType,targetId,targetLabel,requirementId='
  const is56=targetType==='REQUIREMENT'&&/^5\.6\.[a-e]$/.test(targetId);
  const letter=is56?targetId.slice(-1):'';
  const availableRoles=is56?roles56:roles;
- const active=links.filter(x=>x.active),retired=links.filter(x=>!x.active);
+ const active=links.filter(x=>x.active).map(x=>currentPersonnelLink(x,people)),retired=links.filter(x=>!x.active);
  const suggestions=is56?people.filter(p=>p.active).map(p=>({person:p,role:proposals56[letter]?.[classify56(p.position)]})).filter(x=>x.role&&!links.some(l=>l.personId===x.person.id)):[];
  async function saveLink(p,selectedRole){if(!edit||busy||!p?.active)return;setBusy(true);setMessage('');try{const id=encodeURIComponent(targetType+'_'+targetId+'_'+p.id+'_'+selectedRole).slice(0,800);if(links.some(x=>x.id===id)){setMessage('La asignación ya existe en el historial; no se reactivará sin revisión.');return;}await setDoc(doc(db,'sgcPersonnelLinks',id),{personId:p.id,personName:p.name,personPosition:p.position||'',targetType,targetId,targetKey:targetType+':'+targetId,targetLabel:String(targetLabel).slice(0,240),requirementId,role:selectedRole,active:true,createdBy:user.uid,createdAt:serverTimestamp(),updatedBy:user.uid,updatedAt:serverTimestamp()});setMessage('Asignación confirmada y vinculada a Personal 6.2.')}catch(err){setMessage(err.message)}finally{setBusy(false)}}
 
