@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {snapshot330,clean330} from '../src/facilitySnapshot330.mjs';
+test('consolidates latest evaluation per area and excludes configuration',()=>{const base={areaId:'a',literal:0,date:'2026-12-05',evidence:'MC-16',finding:'[REVIEW320] · 1: CUMPLE · 2: CUMPLE'};const rows=snapshot330([{...base,id:'old',createdAt:{seconds:1}},{...base,id:'new',createdAt:{seconds:2}},{...base,id:'config',finding:'[CONFIG320] 6'},{...base,id:'b',literal:1}],0,'2026-12');assert.equal(rows.length,1);assert.equal(rows[0].id,'new');assert.equal(rows[0].finding,'');});
+test('retains actual finding without internal markers',()=>assert.equal(clean330('[REVIEW320] · Desviación · 1: NO_CUMPLE'),'Desviación'));

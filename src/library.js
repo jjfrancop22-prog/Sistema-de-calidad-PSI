@@ -26,11 +26,13 @@ const keywords={
  '8.7':['acciones correctivas'], '8.8':['auditoria interna'],
  '8.9':['revision por la direccion']
 };
+export function normalizeLibrary(item){if(item.approvalStatus==='APPROVED'&&item.approvalVersion&&String(item.approvalVersion)!==String(item.version))return {...item,approvalStatus:'REGISTERED'};return item;}
+export async function freshLibrary(item){const snap=await getDoc(doc(db,'sgcLibrary',item.id));return normalizeLibrary({id:snap.id,...snap.data()});}
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 export function suggestRequirements(text){const t=norm(text).slice(0,30000);return requirements.filter(r=>(keywords[r.id]||[]).some(k=>t.includes(norm(k)))).map(r=>r.id);}
 export function libraryCodeId(code){return norm(code).trim().replace(/[^a-z0-9_-]/g,'_').slice(0,90);}
-export function watchLibrary(callback,error){return observe('library:all',query(collection(db,'sgcLibrary'),limit(50)),s=>s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.code).localeCompare(String(b.code))),callback,error);}
-export function watchLibraryRequirement(id,callback,error){return observe('library:req:'+id,query(collection(db,'sgcLibrary'),where('requirementIds','array-contains',id),limit(30)),s=>s.docs.map(d=>({id:d.id,...d.data()})),callback,error);}
+export function watchLibrary(callback,error){return observe('library:all',query(collection(db,'sgcLibrary'),limit(50)),s=>s.docs.map(d=>normalizeLibrary({id:d.id,...d.data()})).sort((a,b)=>String(a.code).localeCompare(String(b.code))),callback,error);}
+export function watchLibraryRequirement(id,callback,error){return observe('library:req:'+id,query(collection(db,'sgcLibrary'),where('requirementIds','array-contains',id),limit(30)),s=>s.docs.map(d=>normalizeLibrary({id:d.id,...d.data()})),callback,error);}
 export async function createLibraryEntry(data,uid){const id=libraryCodeId(data.code);if(!id)throw Error('Código inválido');const ref=doc(db,'sgcLibrary',id);await runTransaction(db,async tx=>{const old=await tx.get(ref);if(old.exists())throw Error('Este código ya está registrado en la biblioteca. Utilice el documento existente.');tx.set(ref,{...data,requirementIds:data.requirementIds||[],status:'REGISTERED',createdBy:uid,createdAt:serverTimestamp(),updatedBy:uid,updatedAt:serverTimestamp()});});}
 // Metadata-only classification: preserves PDF versions, approvals and original identity.
 export async function updateLibraryClassification(item,metadata,uid){
@@ -60,7 +62,7 @@ export async function storePdfVersion(item,file,version,uid){
  try{
   for(let i=0;i<parts.length;i+=10){const batch=writeBatch(db);for(let j=i;j<Math.min(i+10,parts.length);j++)batch.set(doc(db,'sgcLibrary',item.id,'versions',key,'chunks',String(j).padStart(4,'0')),{data:parts[j],index:j});await batch.commit();}
   await updateDoc(vr,{status:'READY',completedAt:serverTimestamp()});
-  await updateDoc(doc(db,'sgcLibrary',item.id),{version,fileStored:true,referenceFileName:file.name,approvalStatus:'REGISTERED',updatedBy:uid,updatedAt:serverTimestamp()});
+  await updateDoc(doc(db,'sgcLibrary',item.id),{version,fileStored:true,referenceFileName:file.name,approvalStatus:'REGISTERED',activePdfId:key,pdfSignatureState:'UNVERIFIED',updatedBy:uid,updatedAt:serverTimestamp()});
  }catch(e){throw Error('Carga incompleta; la edición no se activó. '+e.message)}
 }
 export async function listPdfVersions(item){const snap=await getDocs(query(collection(db,'sgcLibrary',item.id,'versions'),limit(50)));return snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status==='READY').sort((a,b)=>String(b.version).localeCompare(String(a.version),undefined,{numeric:true}));}
@@ -72,7 +74,7 @@ export async function decideLibraryApproval(item,action,uid,role,note=''){
  const clean=String(note||'').trim().slice(0,500);
  await runTransaction(db,async tx=>{
   const snap=await tx.get(ref);if(!snap.exists())throw Error('El documento ya no existe.');
-  const d=snap.data(),state=d.approvalStatus||'REGISTERED';
+  const d=snap.data(),state=normalizeLibrary(d).approvalStatus||'REGISTERED';
   if(String(d.version)!==String(item.version))throw Error('La edición cambió. Cierre y vuelva a abrir el expediente antes de decidir.');
   const isReady=d.fileStored===true||String(d.code).toUpperCase()==='PG0201';
   let changes,event;
@@ -98,6 +100,7 @@ export async function listLibraryApprovalEvents(item){
 // V1.0.44: immutable PDF replacement within the same controlled edition.
 // The original PDF remains archived; only the active PDF pointer changes.
 export async function replaceWithSignedPdf(item,file,uid,confirmation){
+ if(item.approvalStatus==='APPROVED')throw Error('Una edición aprobada no admite sustitución del PDF; registre una nueva edición.');
  if(!confirmation)throw Error('Confirme que el contenido y la edición no han cambiado.');
  if(!file||(!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf'))throw Error('Seleccione un PDF firmado.');
  if(file.size>MAX_PDF)throw Error('El PDF supera el máximo permitido de 600 KB.');

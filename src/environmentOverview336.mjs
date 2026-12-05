@@ -1,0 +1,3 @@
+import {facilityState334} from './facilityOverview334.mjs';
+export function controlSummary(areas,records,literals,today){return areas.flatMap(a=>literals.map(l=>{const subset=records.filter(r=>r.areaId===a.id&&r.literal===l);return {area:a.name,literal:l,state:facilityState334(subset.find(r=>!r.finding?.startsWith('[CONFIG320]')),subset.find(r=>r.finding?.startsWith('[CONFIG320]')),today)};}));}
+export function summaryText(items){return items.length?`${items.filter(x=>x.state==='VIGENTE').length}/${items.length} vigentes · ${items.filter(x=>x.state!=='VIGENTE').length} por resolver`:'Sin áreas registradas';}

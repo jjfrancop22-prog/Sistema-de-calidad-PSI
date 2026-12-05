@@ -1,0 +1,4 @@
+export const fieldActivities335=[['field-water-soil','Muestreo de aguas y suelos'],['field-insitu','Mediciones in situ'],['field-emissions','Gases y emisiones'],['field-noise','Ruido ambiental']].map(([id,name])=>({id,name,active:true}));
+export const fieldMeasures335=['Verificar condiciones del sitio según método y fabricante','Registrar condiciones aplicables en el registro técnico','Controlar interferencias y contaminación; detener o gestionar desviaciones'];
+export const fieldCriteria335=['Condiciones del sitio identificadas y controladas según método','Equipos, personal y sitio adecuados para la actividad','Condiciones adversas registradas y gestionadas'];
+export const fieldSources335=['PET0103 · Orden de trabajo / registro de campo','Método técnico · requisitos del sitio','ERP Metrológico · aptitud de equipos','MC1505 · Personal autorizado','MC1506 · Evaluación técnica','MC-16 V09 · Condiciones ambientales','Registro técnico · desviaciones y acciones'];

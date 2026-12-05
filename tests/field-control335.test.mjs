@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {fieldActivities335,fieldCriteria335,fieldSources335} from '../src/fieldControl335.mjs';import {snapshot330} from '../src/facilitySnapshot330.mjs';
+test('field catalog uses distinct external activity IDs',()=>{assert.equal(new Set(fieldActivities335.map(x=>x.id)).size,4);assert.equal(fieldCriteria335.length,3);assert.ok(fieldSources335.some(x=>x.includes('PET0103')))});
+test('field report excludes permanent controls and configurations',()=>{const a={id:'x',areaId:'field-noise',date:'2026-12-05',literal:3};assert.equal(snapshot330([a,{...a,id:'y',literal:2},{...a,id:'z',finding:'[CONFIG320] 6'}],3,'2026-12').length,1)});

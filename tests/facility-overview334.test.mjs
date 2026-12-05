@@ -1,0 +1,4 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {facilityState334} from '../src/facilityOverview334.mjs';
+const r={efficacy:'EFICAZ',implementation:'IMPLEMENTADA',measure:'m',nextReview:'2027-06-05'},today='2026-12-05';
+test('overview distinguishes missing, current and overdue reviews',()=>{assert.equal(facilityState334(null,null,today),'PENDIENTE');assert.equal(facilityState334(r,null,today),'VIGENTE');assert.equal(facilityState334({...r,nextReview:'2026-12-04'},null,today),'VENCIDA')});
+test('overview flags changed controls and adverse results',()=>{assert.equal(facilityState334(r,{...r,measure:'new'},today),'REVISAR CAMBIOS');assert.equal(facilityState334({...r,efficacy:'NO_EFICAZ'},null,today),'REQUIERE ACCIÓN');assert.equal(facilityState334({...r,nextReview:''},null,today),'PENDIENTE')});
