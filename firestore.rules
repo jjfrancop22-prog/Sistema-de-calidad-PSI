@@ -564,6 +564,7 @@ service cloud.firestore {
    allow update: if manager()
     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['activePdfId','pdfSignatureState','referenceFileName','updatedBy','updatedAt'])
     && request.resource.data.activePdfId is string
+    && resource.data.approvalStatus != 'APPROVED'
     && request.resource.data.pdfSignatureState == 'SIGNED'
     && request.resource.data.referenceFileName is string
     && request.resource.data.referenceFileName.size()<=255
@@ -575,18 +576,14 @@ service cloud.firestore {
     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['approvalStatus','reviewRequestedBy','reviewRequestedAt','approvedBy','approvedAt','approvalVersion','decisionNote','updatedBy','updatedAt'])
     && request.resource.data.updatedBy == request.auth.uid && request.resource.data.updatedAt == request.time
     && request.resource.data.decisionNote is string && request.resource.data.decisionNote.size()<=500
-    && (( ( !('approvalStatus' in resource.data) || resource.data.approvalStatus in ['REGISTERED','RETURNED'])
+    && (( ( !('approvalStatus' in resource.data) || resource.data.approvalStatus in ['REGISTERED','RETURNED'] || (resource.data.approvalStatus == 'APPROVED' && 'approvalVersion' in resource.data && resource.data.approvalVersion != resource.data.version))
            && request.resource.data.approvalStatus == 'IN_REVIEW'
            && request.resource.data.reviewRequestedBy == request.auth.uid
            && request.resource.data.reviewRequestedAt == request.time
            && (resource.data.fileStored == true || resource.data.code == 'PG0201'))
        || (resource.data.approvalStatus == 'IN_REVIEW'
            && get(userPath()).data.role in ['ADMIN','CALIDAD']
-           && ((request.resource.data.approvalStatus == 'APPROVED'
-                && request.resource.data.approvedBy == request.auth.uid
-                && request.resource.data.approvedAt == request.time
-                && request.resource.data.approvalVersion == resource.data.version)
-             || request.resource.data.approvalStatus == 'RETURNED')));
+           && ((false || request.resource.data.approvalStatus == 'RETURNED')));
    allow delete: if false;
    match /approvalEvents/{eventId}{
     allow get,list: if active();
@@ -598,7 +595,6 @@ service cloud.firestore {
      && request.resource.data.note is string && request.resource.data.note.size()<=500
      && request.resource.data.version == getAfter(/databases/$(database)/documents/sgcLibrary/$(id)).data.version
      && ((request.resource.data.action == 'REVIEW' && getAfter(/databases/$(database)/documents/sgcLibrary/$(id)).data.approvalStatus == 'IN_REVIEW' && getAfter(/databases/$(database)/documents/sgcLibrary/$(id)).data.reviewRequestedBy == request.auth.uid)
-       || (request.resource.data.action == 'APPROVE' && getAfter(/databases/$(database)/documents/sgcLibrary/$(id)).data.approvalStatus == 'APPROVED' && getAfter(/databases/$(database)/documents/sgcLibrary/$(id)).data.approvedBy == request.auth.uid)
        || (request.resource.data.action == 'RETURN' && getAfter(/databases/$(database)/documents/sgcLibrary/$(id)).data.approvalStatus == 'RETURNED' && get(userPath()).data.role in ['ADMIN','CALIDAD']));
     allow update,delete: if false;
    }
@@ -870,9 +866,11 @@ service cloud.firestore {
   match /sgcEnvironmentalReports/{id} { allow read: if manager(); allow write: if false; }
   match /sgcEnvironmentalHeads/{id} { allow read: if manager(); allow write: if false; }
   match /sgcEnvironmentalSignatures/{id} { allow read: if manager(); allow write: if false; }
+  match /sgcFacilityControlReports/{id} { allow read: if manager(); allow write: if false; }
+  match /sgcFacilityControlSignatures/{id} { allow read: if manager(); allow write: if false; }
   match /sgcFacilityControl317/{id} {
     allow read: if manager();
-    allow create: if manager() && request.resource.data.keys().hasOnly(['areaId','areaName','literal','measure','date','responsible','evidence','implementation','efficacy','finding','action','due','nextReview','createdBy','createdAt']) && request.resource.data.keys().hasAll(['areaId','areaName','literal','measure','date','responsible','evidence','implementation','efficacy','finding','action','due','nextReview','createdBy','createdAt']) && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time && request.resource.data.literal in [0,1,2] && request.resource.data.implementation in ['PENDIENTE','IMPLEMENTADA','PARCIAL','NO_IMPLEMENTADA'] && request.resource.data.efficacy in ['PENDIENTE','EFICAZ','PARCIAL','NO_EFICAZ'] && request.resource.data.areaId is string && exists(/databases/$(database)/documents/sgcFacilities63/$(request.resource.data.areaId)) && request.resource.data.areaName == get(/databases/$(database)/documents/sgcFacilities63/$(request.resource.data.areaId)).data.name && request.resource.data.evidence is string && request.resource.data.evidence.size()>0 && request.resource.data.evidence.size()<=500 && request.resource.data.measure is string && request.resource.data.measure.size()>0 && request.resource.data.measure.size()<=500 && request.resource.data.responsible is string && request.resource.data.responsible.size()>0 && request.resource.data.responsible.size()<=500 && request.resource.data.date is string && request.resource.data.date.size()==10 && request.resource.data.nextReview is string && request.resource.data.nextReview.size()==10 && request.resource.data.finding is string && request.resource.data.finding.size()<=500 && request.resource.data.action is string && request.resource.data.action.size()<=500 && request.resource.data.due is string && request.resource.data.due.size()<=10 && (request.resource.data.efficacy != 'EFICAZ' || request.resource.data.implementation == 'IMPLEMENTADA') && (!(request.resource.data.efficacy in ['PARCIAL','NO_EFICAZ']) || (request.resource.data.action.size()>0 && request.resource.data.due.size()==10));
+    allow create: if manager() && request.resource.data.keys().hasOnly(['areaId','areaName','literal','measure','date','responsible','evidence','implementation','efficacy','finding','action','due','nextReview','createdBy','createdAt','evidenceReview']) && request.resource.data.keys().hasAll(['areaId','areaName','literal','measure','date','responsible','evidence','implementation','efficacy','finding','action','due','nextReview','createdBy','createdAt']) && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time && request.resource.data.literal in [0,1,2,3] && request.resource.data.implementation in ['PENDIENTE','IMPLEMENTADA','PARCIAL','NO_IMPLEMENTADA'] && request.resource.data.efficacy in ['PENDIENTE','EFICAZ','PARCIAL','NO_EFICAZ'] && request.resource.data.areaId is string && ((request.resource.data.literal != 3 && exists(/databases/$(database)/documents/sgcFacilities63/$(request.resource.data.areaId)) && request.resource.data.areaName == get(/databases/$(database)/documents/sgcFacilities63/$(request.resource.data.areaId)).data.name) || (request.resource.data.literal == 3 && ((request.resource.data.areaId == 'field-water-soil' && request.resource.data.areaName == 'Muestreo de aguas y suelos') || (request.resource.data.areaId == 'field-insitu' && request.resource.data.areaName == 'Mediciones in situ') || (request.resource.data.areaId == 'field-emissions' && request.resource.data.areaName == 'Gases y emisiones') || (request.resource.data.areaId == 'field-noise' && request.resource.data.areaName == 'Ruido ambiental')))) && request.resource.data.evidence is string && request.resource.data.evidence.size()>0 && request.resource.data.evidence.size()<=(request.resource.data.literal in [0,1,2,3] && ('evidenceReview' in request.resource.data) ? 30000 : 500) && (!('evidenceReview' in request.resource.data) || (request.resource.data.literal in [0,1,2,3] && request.resource.data.evidenceReview is map && request.resource.data.evidenceReview.keys().hasOnly(['rows','adequate','notes','criteria']) && request.resource.data.evidenceReview.rows is list && request.resource.data.evidenceReview.rows.size()<=36 && request.resource.data.evidenceReview.adequate is bool && request.resource.data.evidenceReview.notes is string && request.resource.data.evidenceReview.notes.size()<=2000 && request.resource.data.evidenceReview.criteria is list && request.resource.data.evidenceReview.criteria.size()==3 && (request.resource.data.efficacy!='EFICAZ' || (request.resource.data.evidenceReview.adequate && request.resource.data.evidenceReview.rows.size()>0 && request.resource.data.evidenceReview.criteria==['CUMPLE','CUMPLE','CUMPLE'])))) && request.resource.data.measure is string && request.resource.data.measure.size()>0 && request.resource.data.measure.size()<=500 && request.resource.data.responsible is string && request.resource.data.responsible.size()>0 && request.resource.data.responsible.size()<=500 && request.resource.data.date is string && request.resource.data.date.size()==10 && request.resource.data.nextReview is string && request.resource.data.nextReview.size()==10 && request.resource.data.finding is string && request.resource.data.finding.size()<=500 && request.resource.data.action is string && request.resource.data.action.size()<=500 && request.resource.data.due is string && request.resource.data.due.size()<=10 && (request.resource.data.efficacy != 'EFICAZ' || request.resource.data.implementation == 'IMPLEMENTADA') && (!(request.resource.data.efficacy in ['PARCIAL','NO_EFICAZ']) || (request.resource.data.action.size()>0 && request.resource.data.due.size()==10));
     allow update, delete: if false;
   }
   match /{document=**}{allow read,write:if false;}
