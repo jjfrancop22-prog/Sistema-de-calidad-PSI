@@ -1,0 +1,2 @@
+export const destinations=Object.freeze({balanza:'balanza',metales:'metales','instrumental / dbo5':'instrumental',microbiologia:'microbiologia'});
+export function environmentalLink(name){const key=String(name||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s*\/\s*/g,' / ');const target=Object.hasOwn(destinations,key)?destinations[key]:null;return target?`https://planificacion-psi.netlify.app/?psiCarta=${target}`:null;}

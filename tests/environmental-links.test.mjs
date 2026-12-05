@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {environmentalLink} from '../src/environmentalLinks.mjs';
+test('four exact environmental destinations',()=>{for(const [name,key] of [['Balanza','balanza'],['Metales','metales'],['Instrumental / DBO₅','instrumental'],['Microbiología','microbiologia']])assert.equal(environmentalLink(name),'https://planificacion-psi.netlify.app/?psiCarta='+key)});test('unmapped areas do not get fabricated links',()=>{for(const name of ['Muestreo','constructor',''])assert.equal(environmentalLink(name),null)});
