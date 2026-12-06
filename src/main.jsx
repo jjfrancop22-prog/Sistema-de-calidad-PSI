@@ -35,7 +35,7 @@ import{auth}from'./firebase';import{sections,requirements}from'./data';import{pr
 import './elisaContrast.css';
 import './elisa247.css';
 import './elisaUnified255.css';
-const VERSION='1.2.356';
+const VERSION='1.2.357';
 const DOC_CLASS={PROCEDIMIENTO:[['GENERAL','General'],['ESPECIFICO','Específico'],['CALIBRACION','Calibración'],['MUESTREO','Muestreo']],INSTRUCTIVO:[['INSTRUCTIVO','Instructivo']],MANUAL:[['MANUAL','Manual de Calidad']],FORMATO:[['FORMATO','Formato']],POLITICA:[['POLITICA','Política']],EXTERNO:[['EXTERNO','Documento externo']],INTERNO_CONSULTA:[['APOYO','Documento de apoyo']]};
 const DOC_AREAS=[['GESTION','Gestión'],['FISICOQUIMICA','Fisicoquímica'],['MICROBIOLOGIA','Microbiología'],['GASES','Gases / aire / ruido'],['MUESTREO','Muestreo'],['METROLOGIA','Metrología'],['OTROS','Otros']];
 function ClassificationFields({initial={}}){const [type,setType]=useState(initial.type||'PROCEDIMIENTO');return <><label>Tipo documental *<select name="type" value={type} onChange={e=>setType(e.target.value)}>{[['PROCEDIMIENTO','Procedimiento'],['INSTRUCTIVO','Instructivo'],['MANUAL','Manual de Calidad'],['FORMATO','Formato'],['POLITICA','Política'],['EXTERNO','Documento externo'],['INTERNO_CONSULTA','Documento de apoyo / consulta']].map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><label>Clasificación *<select name="classification" key={type} defaultValue={(initial.type===type&&initial.classification)||DOC_CLASS[type][0][0]}>{DOC_CLASS[type].map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><label>Área de aplicación *<select name="area" defaultValue={initial.area||'GESTION'}>{DOC_AREAS.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label></>}
