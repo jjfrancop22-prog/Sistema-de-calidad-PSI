@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {summarize641} from '../src/integrity641.mjs';
+test('unknown sources and gaps remain unknown',()=>{const s=summarize641([],new Map(),{},null);assert.equal(s.open,null);assert.equal(s.resources[0].total,null);assert.equal(s.decision,'Pendiente de revisión y evidencias')});
+test('empty inventory differs from unknown and pending catalog is not configured',()=>{const s=summarize641([{id:'x',pending:true}],new Map(),{EI:[]},[]);assert.equal(s.resources[0].total,0);assert.equal(s.counts['Sin configurar'],1);assert.equal(s.open,0)});

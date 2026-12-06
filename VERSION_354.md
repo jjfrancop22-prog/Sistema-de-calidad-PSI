@@ -1,0 +1,1 @@
+V1.2.354: panel integral 6.4.1, informe de consulta imprimible, referencias y brechas. Sin cambios de reglas. Informe no aprobado; FEI-PSI, SHA-256, QR y expediente persistente pendientes. No se ha validado en producción.
