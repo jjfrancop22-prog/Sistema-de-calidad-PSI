@@ -866,6 +866,7 @@ service cloud.firestore {
   match /sgcEnvironmentalReports/{id} { allow read: if manager(); allow write: if false; }
   match /sgcEnvironmentalHeads/{id} { allow read: if manager(); allow write: if false; }
   match /sgcEnvironmentalSignatures/{id} { allow read: if manager(); allow write: if false; }
+  match /sgcInventoryReports359/{id} { allow read: if manager(); allow write: if false; }
   match /sgcEquipmentReports641/{id} { allow read: if manager(); allow write: if false; }
   match /sgcEquipmentSignatures641/{id} { allow read: if manager(); allow write: if false; }
   match /sgcFacilityControlReports/{id} { allow read: if manager(); allow write: if false; }
@@ -906,6 +907,35 @@ service cloud.firestore {
    match /history/{rev} {
     allow read: if manager();
     allow create: if manager() && rev==string(request.resource.data.revision) && getAfter(/databases/$(database)/documents/sgcEquipmentGaps641/$(id)).data==request.resource.data && request.resource.data.updatedAt==request.time;
+    allow update,delete: if false;
+   }
+  }
+  match /sgcExternalApprovals362/{id} { allow read: if manager(); allow write: if false; }
+  match /sgcExternalEquipment642/{id} {
+   function valid(d) { return d.keys().hasOnly(['name','type','owner','mode','brand','model','serial','ownerCode','area','method','use','responsible','location','start','end','note','finalNote','evidenceId','checks','status','code','revision','updatedBy','updatedAt']) && d.name is string && d.name.size()>0 && d.owner is string && d.owner.size()>0 && d.responsible is string && d.responsible.size()>0 && d.method is string && d.method.size()>0 && d.note is string && d.note.size()>0 && d.start is string && d.start.size()==10 && d.end is string && d.checks is map && d.checks.size()==13 && d.status in ['PENDIENTE','EN_EVALUACION','POR_APROBAR','NO_HABILITADO','RESTRINGIDO','CERRADO'] && (d.status!='CERRADO' || d.finalNote.size()>0) && d.updatedBy==request.auth.uid && d.updatedAt==request.time; }
+   function archived(d) { return getAfter(/databases/$(database)/documents/sgcExternalEquipment642/$(id)/history/$(string(d.revision))).data==d; }
+   allow read: if manager();
+   allow create: if manager() && valid(request.resource.data) && request.resource.data.status=='PENDIENTE' && request.resource.data.revision==1 && archived(request.resource.data);
+   allow update: if manager() && valid(request.resource.data) && resource.data.status!='CERRADO' && !('approvalId' in resource.data) && request.resource.data.code==resource.data.code && request.resource.data.revision==resource.data.revision+1 && (request.resource.data.status==resource.data.status || (resource.data.status=='PENDIENTE' && request.resource.data.status in ['EN_EVALUACION','CERRADO']) || (resource.data.status=='EN_EVALUACION' && request.resource.data.status in ['POR_APROBAR','NO_HABILITADO','CERRADO']) || (resource.data.status=='POR_APROBAR' && request.resource.data.status in ['EN_EVALUACION','NO_HABILITADO']) || (resource.data.status in ['NO_HABILITADO','RESTRINGIDO'] && request.resource.data.status in ['EN_EVALUACION','CERRADO'])) && archived(request.resource.data);
+   allow delete: if false;
+   match /history/{rev} {
+    allow read: if manager();
+    allow create: if manager() && rev==string(request.resource.data.revision) && getAfter(/databases/$(database)/documents/sgcExternalEquipment642/$(id)).data==request.resource.data && request.resource.data.updatedAt==request.time;
+    allow update,delete: if false;
+   }
+  }
+  match /sgcExternalDeclarations642/{id} {
+   allow read: if manager();
+   allow create: if manager() && request.resource.data.keys().hasOnly(['from','to','condition','note','createdBy','createdAt']) && request.resource.data.from is string && request.resource.data.to is string && request.resource.data.from.size()==10 && request.resource.data.to.size()==10 && request.resource.data.condition in ['No se utiliza','Uso ocasional','Uso actual'] && request.resource.data.note is string && request.resource.data.note.size()>0 && request.resource.data.note.size()<=500 && request.resource.data.createdBy==request.auth.uid && request.resource.data.createdAt==request.time;
+   allow update,delete: if false;
+  }
+  match /sgcCare365/{id} {
+   allow read: if manager();
+   allow create,update: if manager() && request.resource.data.keys().hasOnly(['payload','revision','by','at']) && request.resource.data.payload is map && request.resource.data.by==request.auth.uid && request.resource.data.at==request.time && request.resource.data.revision is int && request.resource.data.revision>0;
+   allow delete: if false;
+   match /history/{rev} {
+    allow read: if manager();
+    allow create: if manager() && request.resource.data==getAfter(/databases/$(database)/documents/sgcCare365/$(id)).data && request.resource.data.by==request.auth.uid && request.resource.data.at==request.time;
     allow update,delete: if false;
    }
   }
