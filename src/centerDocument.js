@@ -4,9 +4,9 @@ import {libraryCodeId,storePdfVersion} from './library';
 /** Universal document catalog: stable code, idempotent draft, origin ISO link.
  * Call from every ERP document generator. Catalog entry is NOT an archived PDF.
  */
-export async function ensureCenterDraft(data,uid){
+export async function ensureCenterDraft(data,uid,internalId=null){
  const code=String(data.code||'').trim().toUpperCase();
- const id=libraryCodeId(code);if(!id||!uid)throw Error('Código y usuario requeridos.');
+ const id=internalId||libraryCodeId(code);if(!id||!uid)throw Error('Código y usuario requeridos.');
  const ref=doc(db,'sgcLibrary',id);
  return runTransaction(db,async tx=>{
   const current=await tx.get(ref);
@@ -30,4 +30,15 @@ export async function archiveGeneratedDocument(metadata,file,uid){
  if(item.approvalStatus==='APPROVED')throw Error('La edición está aprobada. Cree una nueva edición controlada antes de generar otro archivo.');
  try{await storePdfVersion(item,file,String(metadata.version),uid);return {...result,archived:true};}
  catch(err){if(/Esta edición ya existe/.test(err.message))return {...result,archived:false};throw err;}
+}
+
+// Keep the current approved record untouched while a proposed edition is reviewed.
+export async function archiveCareProposal(metadata,file,uid){
+ const id=libraryCodeId(metadata.code)+'_ed_'+metadata.version;
+ const result=await ensureCenterDraft(metadata,uid,id);
+ const item={id:result.id,...result.document};
+ if(item.approvalStatus==='APPROVED')throw Error('La edición ya está aprobada.');
+ if(item.fileStored)return {...result,archived:false};
+ await storePdfVersion(item,file,metadata.version,uid);
+ return {...result,archived:true};
 }
