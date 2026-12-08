@@ -1,0 +1,2 @@
+# ELISA SMART CARE 370
+Los accesos internos enfocan la evidencia específica. Las rutas externas deben configurarse en Netlify con las URLs reales del ERP: VITE_METROLOGY_FIELD_URL, VITE_METROLOGY_EXTERNAL_URL, VITE_METROLOGY_MAINTENANCE_URL, VITE_METROLOGY_INCIDENTS_URL. Se aceptan rutas relativas o absolutas del mismo origen de VITE_METROLOGY_URL; no se inventan rutas. Si no están configuradas, se identifica expresamente el acceso general. Se necesita el código del ERP para verificar o implementar rutas directas y consultas operacionales. No se cambian reglas Firebase.
